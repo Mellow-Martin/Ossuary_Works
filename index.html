@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ossuary Works — Free Dark Fantasy Browser RPGs</title>
+<meta name="description" content="Play Katabasis and Oathless — free dark fantasy turn-based RPGs in your browser. Built with Claude and Higgsfield.">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#07070a; --crypt:#0e0d10; --line:rgba(255,255,255,.08);
+  --bone:#ece4d4; --ash:#a39c90; --dim:#6d675f;
+  --blood:#b3121f; --glow:#ff2b3c; --ember:#ff6a1a; --moon:#c9d6ea;
+  --parch:#d4b184; --parch-d:#bfae8c; --ink:#1a110a; --ink-soft:#2b1d12;
+  --display:'Cinzel',serif; --deco:'Cinzel Decorative',serif; --serif:'Cormorant Garamond',serif; --ui:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--bone);font-family:var(--ui);line-height:1.6;overflow-x:hidden}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.caps{font-family:var(--display);text-transform:uppercase;letter-spacing:.28em;font-size:12px;font-weight:600}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;padding:15px 30px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border-radius:999px;transition:all .2s ease;cursor:pointer}
+.btn-red{background:var(--blood);color:#fff;box-shadow:0 0 0 1px rgba(255,43,60,.5),0 10px 40px -8px rgba(255,43,60,.6)}
+.btn-red:hover{background:var(--glow);box-shadow:0 0 0 1px var(--glow),0 12px 50px -6px rgba(255,43,60,.85);transform:translateY(-2px)}
+.btn-ghost{border:1px solid rgba(236,228,212,.45);color:var(--bone)}
+.btn-ghost:hover{background:var(--bone);color:var(--void)}
+.key{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:1px solid currentColor;border-radius:50%;font-family:var(--ui);font-size:10px;letter-spacing:0;opacity:.75}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:60;transition:background .3s,backdrop-filter .3s}
+nav.solid{background:rgba(7,7,10,.85);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:84px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo .wm{height:60px;width:auto;transition:opacity .2s}
+.logo:hover .wm{opacity:.85}
+nav ul{display:flex;gap:34px;list-style:none;align-items:center}
+nav ul a{text-decoration:none;font-family:var(--display);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--ash);padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+nav ul a:hover,nav ul a.on{color:var(--bone);border-color:var(--glow)}
+nav .btn{padding:10px 22px;font-size:12px}
+
+/* HERO */
+.hero{position:relative;height:100vh;min-height:640px;max-height:980px;overflow:hidden;display:flex;align-items:center}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.slide.on{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 9s ease-out}
+.slide.on img{transform:scale(1)}
+.slide.kat img{object-position:62% 40%}
+.slide.oath img{object-position:72% 40%}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(7,7,10,.92) 0%,rgba(7,7,10,.65) 34%,rgba(7,7,10,.1) 62%,transparent 100%),
+             linear-gradient(0deg,var(--void) 0%,rgba(7,7,10,.2) 30%,transparent 50%),
+             linear-gradient(180deg,rgba(7,7,10,.7) 0%,transparent 18%)}
+.hero .copy{position:relative;z-index:3;max-width:640px}
+.copy-set{display:none}
+.copy-set.on{display:block;animation:rise .9s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--glow);margin-bottom:22px}
+.eyebrow::before{content:"";width:34px;height:1px;background:currentColor}
+.oath-c .eyebrow{color:var(--moon)}
+.hero h1{display:inline-block;padding-right:.1em;font-family:var(--display);font-weight:900;font-size:clamp(44px,6.6vw,96px);line-height:.95;letter-spacing:.06em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff 30%,#bfb6a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.7))}
+.hero .quote{margin:24px 0 34px;font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.5;color:#d7cfc2;max-width:470px}
+.hero .actions{display:flex;gap:14px;flex-wrap:wrap}
+.tabs{position:absolute;z-index:4;right:28px;bottom:64px;display:flex;gap:10px}
+.tab{background:rgba(7,7,10,.55);backdrop-filter:blur(6px);border:1px solid var(--line);color:var(--ash);padding:12px 18px 12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;font:inherit;transition:all .25s}
+.tab img{width:64px;height:38px;object-fit:cover;opacity:.6;transition:opacity .25s}
+.tab span{font-family:var(--display);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.tab .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--glow);width:0}
+.tab{position:relative}
+.tab.on{color:var(--bone);border-color:rgba(255,43,60,.5)}
+.tab.on img{opacity:1}
+.tab.on .bar{animation:fill 8s linear forwards}
+@keyframes fill{to{width:100%}}
+.glowbar{position:absolute;z-index:3;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,70%);height:3px;border-radius:3px;
+  background:linear-gradient(90deg,transparent,var(--glow),#fff,var(--glow),transparent);box-shadow:0 0 30px 6px rgba(255,43,60,.55),0 0 90px 20px rgba(255,43,60,.25)}
+
+/* TICKER */
+.ticker{position:relative;z-index:5;background:linear-gradient(90deg,#16070a,#2a0a10,#16070a);border-block:1px solid rgba(255,43,60,.25);overflow:hidden;white-space:nowrap}
+.ticker .track{display:flex;width:max-content;padding:14px 0;animation:tick 160s linear infinite;will-change:transform}
+.ticker .track > span{flex:none}
+.ticker span{font-family:var(--display);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#d9a3a8;margin:0 28px}
+.ticker i{font-style:normal;color:var(--glow)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* SECTION HEADS */
+section{position:relative}
+.head{text-align:center;margin-bottom:64px}
+.head .caps{color:var(--glow)}
+.head h2{font-family:var(--display);font-weight:700;font-size:clamp(38px,5.5vw,64px);letter-spacing:.06em;text-transform:uppercase;margin-top:12px;line-height:1.05}
+.head p{color:var(--ash);margin-top:14px;font-family:var(--serif);font-size:20px;font-style:italic}
+.divider{display:block;width:min(360px,72%);height:auto;margin:22px auto 0;opacity:.9}
+.flourish{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;color:var(--blood)}
+.flourish::before,.flourish::after{content:"";height:1px;width:80px;background:linear-gradient(90deg,transparent,currentColor)}
+.flourish::after{transform:scaleX(-1)}
+
+/* GAMES — alternating realm rows */
+.games{padding:120px 0 100px;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(179,18,31,.18),transparent 70%)}
+.realm{display:grid;grid-template-columns:1.35fr 1fr;gap:64px;align-items:center;margin-bottom:110px}
+.realm:last-of-type{margin-bottom:0}
+.realm.flip{grid-template-columns:1fr 1.35fr}
+.realm.flip .frame{order:2}
+.frame{position:relative;display:block;text-decoration:none;aspect-ratio:16/10;clip-path:polygon(1.5% 2%,12% 0,30% 1.6%,52% .3%,74% 1.8%,98.5% 0,100% 20%,98.8% 48%,100% 78%,98.6% 100%,70% 98.4%,44% 100%,20% 98.2%,0 100%,1.2% 70%,0 40%)}
+.frame img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,7,10,.55),transparent 40%);transition:opacity .4s}
+.frame:hover img{transform:scale(1.05);filter:saturate(1.15)}
+.frame .play-hint{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:all .35s;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:rgba(7,7,10,.6);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(4px)}
+.frame:hover .play-hint{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.frame .play-hint svg{width:26px;margin-left:5px;fill:#fff}
+.frame .status{position:absolute;z-index:2;left:22px;bottom:18px;color:var(--bone);display:flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:#5dff8a;box-shadow:0 0 10px #5dff8a}
+.dot.amber{background:#ffb238;box-shadow:0 0 10px #ffb238}
+.info{text-align:center}
+.emblem{display:block;height:128px;width:auto;margin:0 auto 20px;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 35%,transparent))}
+.kat-i{--c:var(--ember)} .oath-i{--c:var(--moon)}
+.info .caps{color:var(--c)}
+.info h3{font-family:var(--display);font-weight:900;font-size:clamp(40px,4.6vw,58px);letter-spacing:.08em;text-transform:uppercase;line-height:1;margin:10px 0 18px}
+.info p{color:var(--ash);font-size:16px;max-width:420px;margin:0 auto}
+.traits{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:22px 0 30px}
+.traits span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--bone)}
+.savenote{max-width:760px;margin:90px auto 0;display:flex;gap:16px;align-items:center;padding:18px 24px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ash);font-size:14px}
+.savenote svg{flex:none;width:28px;color:var(--glow)}
+.savenote b{color:var(--bone);font-weight:600}
+
+.motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.games>.wrap,.bestiary>.wrap{position:relative;z-index:1}
+/* BESTIARY spotlight */
+.bestiary{padding:120px 0;background:#050506;overflow:hidden}
+.beast::before{content:"";position:absolute;z-index:-1;left:50%;top:46%;width:760px;height:760px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(179,18,31,.45) 0%,rgba(179,18,31,.12) 40%,transparent 65%)}
+.beast::after{content:"";position:absolute;z-index:-1;left:50%;top:46%;width:520px;height:520px;transform:translate(-50%,-50%);border-radius:50%;
+  border:1px solid rgba(255,43,60,.25);box-shadow:0 0 0 30px rgba(255,43,60,.04),0 0 0 31px rgba(255,43,60,.15)}
+.spot{position:relative;z-index:2;display:grid;grid-template-columns:48px minmax(0,1fr) 440px minmax(0,1fr) 48px;grid-template-areas:"prev lore beast notes next";align-items:center;gap:28px}
+.spot .lore{grid-area:lore}.spot .beast{grid-area:beast}.spot .notes{grid-area:notes}.arrow-btn.prev{grid-area:prev}.arrow-btn.next{grid-area:next}
+.spot .lore .caps{color:var(--glow)}
+.spot h2{white-space:nowrap;font-family:var(--display);font-weight:600;font-size:clamp(36px,4vw,54px);line-height:1;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 22px}
+.spot .lore p{font-family:var(--serif);font-size:20px;line-height:1.5;color:#cfc6b8}
+.spot .lore .rule{display:block;width:120px;height:1px;background:linear-gradient(90deg,var(--glow),transparent);margin:26px 0}
+.beast{position:relative;z-index:0;text-align:center}
+.stage{position:relative;height:440px}
+.stage img{position:absolute;left:50%;bottom:0;max-height:100%;width:auto;max-width:none;image-rendering:pixelated;opacity:0;transform:translate(-50%,16px) scale(.96);transition:opacity .6s ease,transform .6s ease;filter:drop-shadow(0 30px 40px rgba(0,0,0,.8)) drop-shadow(0 0 40px rgba(255,43,60,.25))}
+.stage img.on{opacity:1;transform:translate(-50%,0) scale(1);animation:hover 6s ease-in-out infinite}
+.arrow-btn{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,228,212,.3);background:rgba(7,7,10,.5);color:var(--bone);font-size:26px;line-height:1;cursor:pointer;transition:all .2s;display:grid;place-items:center;padding-bottom:3px}
+.arrow-btn:hover{border-color:var(--glow);color:var(--glow)}
+@keyframes hover{50%{transform:translate(-50%,-12px)}}
+.beast .name{font-family:var(--display);font-size:26px;letter-spacing:.2em;text-transform:uppercase;margin-top:8px}
+.beast .count{display:block;margin-top:6px;color:var(--dim);font-size:11px}
+.stage img{pointer-events:none}
+.arrow-btn{position:relative;z-index:3}
+.notes{display:grid;gap:44px}
+.note{position:relative;padding-left:22px}
+.note::before{content:"";position:absolute;right:100%;top:10px;width:110px;height:1px;background:linear-gradient(270deg,var(--glow),transparent)}
+.note::after{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--glow)}
+.note h4{font-family:var(--display);font-size:15px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.note p{color:var(--ash);font-size:14px}
+.note p.stars{color:var(--glow);letter-spacing:.2em;font-size:16px}
+
+/* CHRONICLE — parchment */
+.chronicle{color:var(--ink);padding:130px 0 150px;margin:-40px 0;position:relative;z-index:3;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0,40 L0,14 L11,22 L20,19 L35,7 L52,7 L68,8 L77,16 L100,9 L112,21 L137,20 L152,29 L161,27 L174,9 L184,13 L207,10 L226,21 L240,19 L249,7 L261,22 L277,14 L295,17 L309,25 L329,12 L348,19 L371,24 L385,30 L395,16 L416,10 L433,7 L453,24 L472,27 L485,23 L504,20 L520,26 L545,17 L565,7 L586,22 L612,26 L625,15 L645,7 L661,10 L671,7 L693,9 L705,15 L729,8 L745,19 L769,26 L793,13 L808,15 L832,29 L843,10 L855,12 L872,20 L884,6 L900,15 L918,29 L939,18 L958,22 L967,28 L989,27 L1011,15 L1026,8 L1046,7 L1055,11 L1066,14 L1075,6 L1085,8 L1100,7 L1124,21 L1134,12 L1149,15 L1159,26 L1185,17 L1201,8 L1211,14 L1224,26 L1235,7 L1260,19 L1271,19 L1279,19 L1305,27 L1325,12 L1340,10 L1362,19 L1384,14 L1396,25 L1422,26 L1440,26 L1440,40 Z'/%3E%3C/svg%3E") top/100% 40px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cg transform='translate%280 40%29 scale%281 -1%29'%3E%3Cpath d='M0,40 L0,14 L11,22 L20,19 L35,7 L52,7 L68,8 L77,16 L100,9 L112,21 L137,20 L152,29 L161,27 L174,9 L184,13 L207,10 L226,21 L240,19 L249,7 L261,22 L277,14 L295,17 L309,25 L329,12 L348,19 L371,24 L385,30 L395,16 L416,10 L433,7 L453,24 L472,27 L485,23 L504,20 L520,26 L545,17 L565,7 L586,22 L612,26 L625,15 L645,7 L661,10 L671,7 L693,9 L705,15 L729,8 L745,19 L769,26 L793,13 L808,15 L832,29 L843,10 L855,12 L872,20 L884,6 L900,15 L918,29 L939,18 L958,22 L967,28 L989,27 L1011,15 L1026,8 L1046,7 L1055,11 L1066,14 L1075,6 L1085,8 L1100,7 L1124,21 L1134,12 L1149,15 L1159,26 L1185,17 L1201,8 L1211,14 L1224,26 L1235,7 L1260,19 L1271,19 L1279,19 L1305,27 L1325,12 L1340,10 L1362,19 L1384,14 L1396,25 L1422,26 L1440,26 L1440,40 Z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 40px no-repeat,linear-gradient(#000,#000) center/100% calc(100% - 78px) no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0,40 L0,14 L11,22 L20,19 L35,7 L52,7 L68,8 L77,16 L100,9 L112,21 L137,20 L152,29 L161,27 L174,9 L184,13 L207,10 L226,21 L240,19 L249,7 L261,22 L277,14 L295,17 L309,25 L329,12 L348,19 L371,24 L385,30 L395,16 L416,10 L433,7 L453,24 L472,27 L485,23 L504,20 L520,26 L545,17 L565,7 L586,22 L612,26 L625,15 L645,7 L661,10 L671,7 L693,9 L705,15 L729,8 L745,19 L769,26 L793,13 L808,15 L832,29 L843,10 L855,12 L872,20 L884,6 L900,15 L918,29 L939,18 L958,22 L967,28 L989,27 L1011,15 L1026,8 L1046,7 L1055,11 L1066,14 L1075,6 L1085,8 L1100,7 L1124,21 L1134,12 L1149,15 L1159,26 L1185,17 L1201,8 L1211,14 L1224,26 L1235,7 L1260,19 L1271,19 L1279,19 L1305,27 L1325,12 L1340,10 L1362,19 L1384,14 L1396,25 L1422,26 L1440,26 L1440,40 Z'/%3E%3C/svg%3E") top/100% 40px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cg transform='translate%280 40%29 scale%281 -1%29'%3E%3Cpath d='M0,40 L0,14 L11,22 L20,19 L35,7 L52,7 L68,8 L77,16 L100,9 L112,21 L137,20 L152,29 L161,27 L174,9 L184,13 L207,10 L226,21 L240,19 L249,7 L261,22 L277,14 L295,17 L309,25 L329,12 L348,19 L371,24 L385,30 L395,16 L416,10 L433,7 L453,24 L472,27 L485,23 L504,20 L520,26 L545,17 L565,7 L586,22 L612,26 L625,15 L645,7 L661,10 L671,7 L693,9 L705,15 L729,8 L745,19 L769,26 L793,13 L808,15 L832,29 L843,10 L855,12 L872,20 L884,6 L900,15 L918,29 L939,18 L958,22 L967,28 L989,27 L1011,15 L1026,8 L1046,7 L1055,11 L1066,14 L1075,6 L1085,8 L1100,7 L1124,21 L1134,12 L1149,15 L1159,26 L1185,17 L1201,8 L1211,14 L1224,26 L1235,7 L1260,19 L1271,19 L1279,19 L1305,27 L1325,12 L1340,10 L1362,19 L1384,14 L1396,25 L1422,26 L1440,26 L1440,40 Z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 40px no-repeat,linear-gradient(#000,#000) center/100% calc(100% - 78px) no-repeat;
+  filter:none;
+  background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(90,55,25,.28) 100%),url(img/parchment.jpg) center/cover,#d9b98c}
+.chronicle .head .caps{color:var(--blood)}
+.chronicle .head h2{color:var(--ink)}
+.chronicle .head p{color:var(--ink-soft);font-weight:600}
+.chronicle .flourish{color:var(--blood)}
+.intro{max-width:780px;margin:0 auto 70px;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.6;color:#20150c}
+.intro::first-letter{font-family:var(--deco);float:left;font-size:84px;line-height:.8;padding:8px 12px 0 0;color:var(--blood)}
+.intro b{color:var(--ink);font-weight:600}
+.forge{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:80px}
+.tool{position:relative;padding:30px 132px 30px 32px;border:1px solid rgba(42,30,21,.35);background:rgba(255,245,225,.25);box-shadow:inset 0 0 0 6px rgba(236,207,168,.35),inset 0 0 0 7px rgba(42,30,21,.25)}
+.tool .caps{color:var(--blood);font-size:11px}
+.tool h3{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:.06em;margin:6px 0 10px}
+.tool p{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink-soft);line-height:1.5}
+.tool .seal{position:absolute;right:14px;top:10px;width:108px;height:108px;mix-blend-mode:multiply;filter:brightness(1.25) contrast(1.08);transform:rotate(-8deg)}
+.tool:nth-child(2) .seal{transform:rotate(6deg)}
+.codex{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid rgba(42,30,21,.3)}
+.codex li{padding:32px 28px 36px;border-bottom:1px solid rgba(42,30,21,.3);border-right:1px solid rgba(42,30,21,.18)}
+.codex li:nth-child(3n){border-right:0}
+.codex .num{font-family:var(--deco);font-size:38px;color:var(--blood);line-height:1}
+.codex .who{display:inline-block;margin:14px 0 10px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;padding:4px 10px;border:1px solid currentColor;color:var(--ink-soft)}
+.codex .who.c{color:#8a3010} .codex .who.h{color:#2c4512} .codex .who.m{color:var(--blood)}
+.codex h4{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.04em;margin-bottom:8px}
+.codex p{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.5;color:var(--ink-soft)}
+.codex code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:rgba(42,30,21,.1);padding:1px 6px}
+.transform{margin-top:90px;display:grid;grid-template-columns:300px auto 1fr;gap:34px;align-items:center}
+.plate{background:#0b0a0c;padding:10px;box-shadow:0 20px 40px -14px rgba(42,30,21,.6),0 0 0 1px rgba(42,30,21,.5)}
+.plate .img{position:relative;overflow:hidden}
+.plate.sprite .img{aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,#3a0d12,#0b0a0c 70%)}
+.plate.sprite img{width:72%;image-rendering:pixelated}
+.plate.cover .img{aspect-ratio:16/9}
+.plate.cover img{width:100%;height:100%;object-fit:cover}
+.plate figcaption{padding:12px 6px 4px;color:var(--ash);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between}
+.plate figcaption b{color:var(--bone);font-weight:600}
+.arrow{text-align:center;color:var(--blood)}
+.arrow svg{width:80px}
+.arrow .caps{display:block;font-size:10px;margin-top:6px;color:var(--ink-soft)}
+
+/* DEVLOG */
+.devlog{padding:120px 0 110px}
+.log{max-width:880px;margin:0 auto;border-top:1px solid var(--line)}
+.log summary{display:grid;grid-template-columns:130px 150px 1fr 24px;gap:26px;padding:26px 0;align-items:baseline;cursor:pointer;list-style:none}
+.log summary::-webkit-details-marker{display:none}
+.log .entry{border-bottom:1px solid var(--line)}
+.log summary:hover h3{color:#fff}
+.log summary:focus-visible{outline:1px solid var(--glow);outline-offset:4px}
+.chev{width:10px;height:10px;border-right:1.5px solid var(--glow);border-bottom:1.5px solid var(--glow);transform:rotate(45deg);align-self:center;transition:transform .25s;justify-self:end}
+.entry[open] .chev{transform:rotate(-135deg)}
+.entry-body{display:grid;grid-template-columns:1fr;gap:30px;padding:10px 40px 40px 332px;animation:rise .35s ease both}
+.notes-group h4{font-family:var(--display);font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone);margin-bottom:14px}
+.notes-group ul{list-style:none;display:grid;gap:10px}
+.notes-group li{position:relative;padding-left:22px;color:#c4bdb1;font-size:17px;line-height:1.6}
+.notes-group li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--glow)}
+.log time{color:var(--dim);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.log .g{font-family:var(--display);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--glow)}
+.log h3{font-family:var(--display);font-size:19px;letter-spacing:.04em}
+.log p{color:var(--ash);font-size:15px;margin-top:4px}
+
+/* FOOTER */
+footer{border-top:1px solid var(--line);padding:56px 0 40px;text-align:center;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(179,18,31,.14),transparent)}
+footer .crest{display:inline-block;margin-bottom:22px}
+footer .crest img{height:150px;width:auto;margin:0 auto;filter:drop-shadow(0 0 30px rgba(255,43,60,.18))}
+footer .foot-wm{height:64px;width:auto;margin:0 auto 26px;opacity:.9}
+footer .links{display:flex;justify-content:center;gap:30px;margin-bottom:22px}
+footer .links a{text-decoration:none;font-family:var(--display);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ash)}
+footer .links a:hover{color:var(--bone)}
+footer p{color:var(--dim);font-size:13px}
+
+@media (max-width:960px){
+  nav ul li:not(:last-child){display:none}
+  .realm,.realm.flip{grid-template-columns:1fr;gap:34px;margin-bottom:80px}
+  .realm.flip .frame{order:0}
+  .spot{grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"lore lore lore" "prev beast next" "notes notes notes";text-align:center;gap:20px 8px}
+  .spot .lore .rule{margin:22px auto}
+  .notes{grid-template-columns:1fr 1fr;gap:20px}
+  .stage{height:300px}
+  .stage img{max-width:100%;height:auto!important;max-height:100%}
+    .note{padding-left:0;padding-top:20px}
+  .note::before{display:none}
+  .note::after{left:50%;top:0;margin-left:-5px}
+  .forge,.codex{grid-template-columns:1fr}
+  .codex li{border-right:0}
+  .transform{grid-template-columns:1fr;justify-items:center}
+  .arrow svg{transform:rotate(90deg)}
+  .plate.sprite{width:260px}
+  .log summary{grid-template-columns:1fr 24px;gap:4px 12px}
+  .log summary time,.log summary .g{grid-column:1}
+  .log summary div{grid-column:1}
+  .chev{grid-column:2;grid-row:1 / span 3}
+  .entry-body{padding-left:0}
+  .tabs{left:28px;right:28px;bottom:40px}
+  .tab{flex:1}
+  .tab img{display:none}
+  .hero{align-items:flex-end;padding-bottom:120px}
+  .hero .quote{font-size:18px;margin:16px 0 24px}
+}
+@media (max-width:600px){.logo .wm{height:48px}.eyebrow{font-size:10px}.notes{grid-template-columns:1fr}.hero::after{background:linear-gradient(0deg,var(--void) 0%,rgba(7,7,10,.75) 45%,rgba(7,7,10,.35) 100%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Ossuary Works home"><img src="img/logo-wordmark.svg" alt="Ossuary Works" class="wm"></a>
+    <ul>
+      <li><a href="#games">Games</a></li>
+      <li><a href="#bestiary">Bestiary</a></li>
+      <li><a href="#chronicle">How It's Made</a></li>
+      <li><a href="#devlog">Devlog</a></li>
+      <li><a class="btn btn-red" href="#games">Play Free</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="slide kat on" data-i="0"><img src="img/katabasis.jpg" alt="A colossal black dragon with torn red wings looms over a lone knight in a burning ruin"></div>
+  <div class="slide oath" data-i="1"><img src="img/oathless.jpg" alt="A forsaken knight stands with his longsword planted on a moonlit battlefield"></div>
+
+  <div class="wrap" style="width:100%">
+    <div class="copy">
+      <div class="copy-set kat-c on" data-i="0">
+        <div class="eyebrow caps">Early Access · Free in your browser</div>
+        <h1>Katabasis</h1>
+        <p class="quote">You fall from the mountain and wake at its foot. Climb back up one fight at a time, and face the dragon waiting at the summit.</p>
+        <div class="actions">
+          <a class="btn btn-red" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">▶ Play Now</a>
+          <a class="btn btn-ghost" href="#katabasis">Explore</a>
+        </div>
+      </div>
+      <div class="copy-set oath-c" data-i="1">
+        <div class="eyebrow caps">WIP · Free in your browser</div>
+        <h1>Oathless</h1>
+        <p class="quote">A knight with no oath left to keep. Hunt, gather and forge your steel across the grim land of Morrowmere.</p>
+        <div class="actions">
+          <a class="btn btn-red" href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener">▶ Play Now</a>
+          <a class="btn btn-ghost" href="#oathless">Explore</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Featured game">
+    <button class="tab on" data-i="0" role="tab" aria-selected="true"><img src="img/katabasis.jpg" alt=""><span>Katabasis</span><i class="bar"></i></button>
+    <button class="tab" data-i="1" role="tab" aria-selected="false"><img src="img/oathless.jpg" alt=""><span>Oathless</span><i class="bar"></i></button>
+  </div>
+  <div class="glowbar"></div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div class="track">
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+</div></div>
+
+<section class="games" id="games">
+  <canvas class="motes" data-tone="ember" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="head">
+      <span class="caps">Choose your path</span>
+      <h2>The Games</h2>
+      <img class="divider" src="img/divider.png" alt="" aria-hidden="true">
+    </div>
+
+    <div class="realm" id="katabasis">
+      <a class="frame" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener" aria-label="Play Katabasis">
+        <img src="img/katabasis.jpg" alt="Katabasis cover art: the dragon boss">
+        <span class="play-hint"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
+        <span class="status caps"><i class="dot"></i>Early Access</span>
+      </a>
+      <div class="info kat-i">
+        <img class="emblem" src="img/emblem-katabasis.png" alt="" aria-hidden="true">
+        
+        <span class="caps">Turn-based RPG · Best on Mobile</span>
+        <h3>Katabasis</h3>
+        <p>Climb back up the mountain you fell from, region by region. Pick your fights, decide when to press on or pull back, and earn your rematch with the dragon at the top.</p>
+        <div class="traits"><span>Turn-based</span><span>Point-and-click</span><span>Level-up</span><span>Browser</span></div>
+        <a class="btn btn-red" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
+      </div>
+    </div>
+
+    <div class="realm flip" id="oathless">
+      <a class="frame" href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener" aria-label="Play Oathless">
+        <img src="img/oathless.jpg" alt="Oathless cover art: a forsaken knight under the moon">
+        <span class="play-hint"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
+        <span class="status caps"><i class="dot amber"></i>WIP</span>
+      </a>
+      <div class="info oath-i">
+        <img class="emblem" src="img/emblem-oathless.png" alt="" aria-hidden="true">
+        
+        <span class="caps">Turn-based RPG · Best on PC</span>
+        <h3>Oathless</h3>
+        <p>A forsaken knight in the land of Morrowmere. Fight across a grim map, hunt and gather, and craft better steel. Gear is forged, not bought.</p>
+        <div class="traits"><span>Turn-based</span><span>Point-and-click</span><span>Crafting</span><span>Gathering</span></div>
+        <a class="btn btn-red" href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
+      </div>
+    </div>
+
+    <div class="savenote">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="M12 8v5M12 16h.01"/></svg>
+      <div><b>Your progress saves in this browser.</b> Keep playing on the same browser and device. Clearing your cache, or playing in private/incognito mode, will wipe your save.</div>
+    </div>
+  </div>
+</section>
+
+<section class="bestiary" id="bestiary">
+  <canvas class="motes" data-tone="blood" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="spot">
+      <button class="arrow-btn prev" aria-label="Previous creature">‹</button>
+      <div class="lore" aria-live="polite">
+        <span class="caps">Bestiary · Katabasis</span>
+        <h2 id="bName">Boss Wyrm</h2>
+        <p id="bLore">Ash-black scales, wings torn to ribbons, and a furnace for a heart. It rules the summit, and every step of the climb leads back to it.</p>
+        <span class="rule"></span>
+        <a class="btn btn-ghost" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">Face it ▶</a>
+      </div>
+      <div class="beast">
+        <div class="stage"><img class="on" data-i="0" src="img/boss-wyrm.png" alt="Pixel sprite of the Boss Wyrm" style="height:432px"><img class="" data-i="1" src="img/enemy_bog-slime_1.png" alt="Pixel sprite of the Bog Slime" style="height:192px"><img class="" data-i="2" src="img/enemy_mossling.png" alt="Pixel sprite of the Mossling" style="height:324px"><img class="" data-i="3" src="img/enemy_thornwolf_2.png" alt="Pixel sprite of the Thornwolf" style="height:240px"><img class="" data-i="4" src="img/enemy_wisp.png" alt="Pixel sprite of the Wisp" style="height:276px"><img class="" data-i="5" src="img/enemy_rattlebones.png" alt="Pixel sprite of the Rattlebones" style="height:336px"><img class="" data-i="6" src="img/enemy_ghoul.png" alt="Pixel sprite of the Ghoul" style="height:312px"><img class="" data-i="7" src="img/enemy_imp.png" alt="Pixel sprite of the Imp" style="height:306px"><img class="" data-i="8" src="img/enemy_golem.png" alt="Pixel sprite of the Golem" style="height:354px"><img class="" data-i="9" src="img/enemy_drake.png" alt="Pixel sprite of the Drake" style="height:324px"></div>
+        <div class="name" id="bName2">Boss Wyrm</div>
+        <div class="count caps" id="bCount">01 / 10</div>
+      </div>
+      <div class="notes">
+        <div class="note"><h4>Threat</h4><p class="stars" id="bThreat">★★★★★</p></div>
+        <div class="note"><h4>Class</h4><p id="bClass">Boss</p></div>
+      </div>
+      <button class="arrow-btn next" aria-label="Next creature">›</button>
+    </div>
+  </div>
+</section>
+
+<section class="chronicle" id="chronicle">
+  <div class="wrap">
+    <div class="head">
+      <span class="caps">The Chronicle</span>
+      <h2>How They're Made</h2>
+      <img class="divider" src="img/divider-ink.png" alt="" aria-hidden="true">
+    </div>
+
+    <p class="intro">These games started with a question: how far can I take an AI game with base subscriptions? <b>Claude</b> writes and debugs the code. <b>Higgsfield</b> generates the art. The art direction, the game design and the finishing touches are done manually.</p>
+
+    <div class="forge">
+      <div class="tool">
+        <img class="seal" src="img/seal-claude.jpg" alt="Wax seal marked C">
+        <span class="caps">Code &amp; Design</span>
+        <h3>Claude</h3>
+        <p>Game outlines, systems, HTML and JS builds, bug fixing, and every iteration in between.</p>
+      </div>
+      <div class="tool">
+        <img class="seal" src="img/seal-higgsfield.jpg" alt="Wax seal marked H">
+        <span class="caps">Art</span>
+        <h3>Higgsfield</h3>
+        <p>Characters, enemies and cover art generated with Nano Banana, then edited manually where the AI hallucinated.</p>
+      </div>
+    </div>
+
+    <ol class="codex">
+      <li><div class="num">I</div><span class="who c">Claude</span><h4>Outline the game</h4><p>Start with a feeling ("number go up feel good"), then lock the core loop: map region, fight, then fight on or leave.</p></li>
+      <li><div class="num">II</div><span class="who m">Manual</span><h4>Set the direction</h4><p>Gather references and set the palette and mood. For Oathless: dark navy and black, grim knights, no soft symbolism.</p></li>
+      <li><div class="num">III</div><span class="who h">Higgsfield</span><h4>Generate the art</h4><p>Characters, enemies and cover art are generated with Nano Banana. Every enemy in the bestiary came straight out of Higgsfield.</p></li>
+      <li><div class="num">IV</div><span class="who m">Manual</span><h4>Edit &amp; finish</h4><p>Anything the AI got wrong gets edited manually in Photoshop or Illustrator. The dragon boss needed the most work to fix hallucinated details.</p></li>
+      <li><div class="num">V</div><span class="who c">Claude</span><h4>Build &amp; iterate</h4><p>Claude builds it in plain HTML and JS. Every build gets playtested, and what doesn't work gets cut. Whole systems get scrapped and redone.</p></li>
+      <li><div class="num">VI</div><span class="who m">Ship</span><h4>Publish free</h4><p>Each game deploys to GitHub Pages and runs in any modern browser. No installs, no accounts.</p></li>
+    </ol>
+
+    <div class="transform">
+      <figure class="plate sprite">
+        <div class="img"><img src="img/boss-wyrm.png" alt="Original in-game dragon sprite"></div>
+        <figcaption><b>In-game sprite</b><span>The source</span></figcaption>
+      </figure>
+      <div class="arrow">
+        <svg viewBox="0 0 80 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h72M64 4l10 8-10 8"/></svg>
+        <span class="caps">Reference in<br>Higgsfield</span>
+      </div>
+      <figure class="plate cover">
+        <div class="img"><img src="img/katabasis.jpg" alt="Cover art generated from the dragon sprite"></div>
+        <figcaption><b>Cover art</b><span>Nano Banana 2.1</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="devlog" id="devlog">
+  <div class="wrap">
+    <div class="head">
+      <h2>Devlog</h2>
+      <img class="divider" src="img/divider.png" alt="" aria-hidden="true">
+    </div>
+    <div class="log">
+      <details class="entry">
+        <summary><time>Nov 2026</time><span class="g">Oathless</span><div><h3>From concept to WIP build</h3><p>Concept, core systems, art direction and the recent desktop-first pivot.</p></div><span class="chev" aria-hidden="true"></span></summary>
+        <div class="entry-body"><div class="notes-group"><h4>Concept</h4><ul><li>New dark-fantasy, turn-based, point-and-click RPG, separate from Katabasis but in the same theme</li><li>Built around browser-RPG combat plus skill-based progression: turn-based fights, resource gathering, and steady character growth</li><li>Dropped the idle/incremental angle early on</li><li>Title: Oathless. World: Morrowmere</li></ul></div><div class="notes-group"><h4>Core systems</h4><ul><li>Menu-driven world navigation: a central hub where you click a destination to travel</li><li>Katabasis-style loop: pick a map region, fight, then fight on or leave</li><li>Gear upgrades come from crafting, not gold</li><li>Level cap of 99</li><li>Hunting replaced Fishing</li></ul></div><div class="notes-group"><h4>Character and art direction</h4><ul><li>Narrowed the game to a knight-only hero</li><li>Two playable characters: a male knight and a female knight</li><li>Colour motif is dark navy and black</li><li>Grim, original dark fantasy with no soft symbolism (no hearts)</li><li>Sprites are generated on a pure magenta background for clean cutouts, because grey backgrounds left spots and stripped the armor texture</li></ul></div><div class="notes-group"><h4>Recent pivot (Desktop-first)</h4><ul><li>Repositioned as mainly a Desktop game</li><li>Removed the tap/timing mechanic everywhere: crits, parries, gathering, plus the crit/parry cards</li><li>Removed the sidebar menu</li><li>Weapons narrowed to longswords only</li><li>Gathering was reworked (still to be tweaked, subject to change)</li></ul></div></div>
+      </details>
+      <details class="entry">
+        <summary><time>2026</time><span class="g">Katabasis</span><div><h3>From concept to Early Access</h3><p>Concept, story, core systems and the art pipeline.</p></div><span class="chev" aria-hidden="true"></span></summary>
+        <div class="entry-body"><div class="notes-group"><h4>Concept</h4><ul><li>Dark-fantasy, turn-based, point-and-click RPG for mobile, built in HTML</li><li>Internal codename: Emberfall. Launch title: Katabasis</li></ul></div><div class="notes-group"><h4>Story</h4><ul><li>In the intro, the player falls from the mountain</li><li>The goal is to climb back up and defeat the dragon at the summit</li><li>The fall is the starting point, and nothing waits at the bottom</li></ul></div><div class="notes-group"><h4>Core systems</h4><ul><li>Region-based battle loop: pick a map region, fight, then fight on or leave</li></ul></div><div class="notes-group"><h4>Art and tools</h4><ul><li>Game art generated with Higgsfield (Nano Banana 2.1)</li></ul></div></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="#top" class="crest" aria-label="Back to top"><img src="img/logo-crest.svg" alt="Ossuary Works crest"></a>
+  <img src="img/logo-wordmark.svg" alt="Ossuary Works" class="foot-wm">
+  <div class="links">
+    <a href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">Katabasis</a>
+    <a href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener">Oathless</a>
+    <a href="https://martinrodriguezdesign.com/" target="_blank" rel="noopener">Portfolio</a>
+    <a href="privacy.html">Privacy</a>
+  </div>
+  <p>© 2026 Martin Rodriguez · Built with Claude + Higgsfield</p>
+</footer>
+
+<script>
+(function(){
+  var slides=document.querySelectorAll('.slide'),sets=document.querySelectorAll('.copy-set'),tabs=document.querySelectorAll('.tab');
+  var cur=0,timer;
+  function show(i){
+    cur=i;
+    [slides,sets,tabs].forEach(function(list){list.forEach(function(el){el.classList.toggle('on',+el.dataset.i===i)})});
+    tabs.forEach(function(t){t.setAttribute('aria-selected',+t.dataset.i===i)});
+    // restart progress bar
+    var bar=tabs[i].querySelector('.bar');bar.style.animation='none';bar.offsetWidth;bar.style.animation='';
+    clearTimeout(timer);timer=setTimeout(function(){show((cur+1)%slides.length)},8000);
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(+t.dataset.i)})});
+  show(0);
+
+  var beasts=[{"name": "Boss Wyrm", "threat": 5, "cls": "Boss", "lore": "Ash-black scales, wings torn to ribbons, and a furnace for a heart. It rules the summit, and every step of the climb leads back to it.", "forged": "Generated in Higgsfield, then edited manually to fix AI hallucinations."}, {"name": "Bog Slime", "threat": 1, "cls": "Common", "lore": "A creeping heap of swamp muck, still digesting whatever wandered in last.", "forged": "Generated in Higgsfield."}, {"name": "Mossling", "threat": 1, "cls": "Common", "lore": "Bark, root and moss knotted into something that hates trespassers.", "forged": "Generated in Higgsfield."}, {"name": "Thornwolf", "threat": 1, "cls": "Common", "lore": "Bristling with thorns, low to the ground and always hungry.", "forged": "Generated in Higgsfield."}, {"name": "Wisp", "threat": 2, "cls": "Common", "lore": "A cold, screaming light that drifts between the stones. Don’t follow it.", "forged": "Generated in Higgsfield."}, {"name": "Rattlebones", "threat": 2, "cls": "Common", "lore": "A long-dead soldier that never got the order to stand down.", "forged": "Generated in Higgsfield."}, {"name": "Ghoul", "threat": 2, "cls": "Common", "lore": "Hunched, starving and much faster than it looks.", "forged": "Generated in Higgsfield."}, {"name": "Imp", "threat": 3, "cls": "Elite", "lore": "Small, quick and armed with a trident it knows how to use.", "forged": "Generated in Higgsfield."}, {"name": "Golem", "threat": 4, "cls": "Elite", "lore": "Cracked stone held together by molten veins. Slow, until it isn’t.", "forged": "Generated in Higgsfield."}, {"name": "Drake", "threat": 4, "cls": "Elite", "lore": "A lesser cousin of the wyrm, with all of the temper.", "forged": "Generated in Higgsfield."}];
+  var bImgs=document.querySelectorAll('.stage img'),bThumbs=document.querySelectorAll('.thumb'),bi=0,bt;
+  var $=function(id){return document.getElementById(id)};
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function beast(i){
+    bi=(i+beasts.length)%beasts.length; var d=beasts[bi];
+    bImgs.forEach(function(el){el.classList.toggle('on',+el.dataset.i===bi)});
+    bThumbs.forEach(function(el){el.classList.toggle('on',+el.dataset.i===bi);el.setAttribute('aria-selected',+el.dataset.i===bi)});
+    var h=$('bName');h.textContent=d.name;h.style.fontSize='';var fs=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&fs>22){fs-=1;h.style.fontSize=fs+'px'}$('bName2').textContent=d.name;$('bLore').textContent=d.lore;
+    $('bThreat').textContent='★★★★★'.slice(0,d.threat)+'☆☆☆☆☆'.slice(0,5-d.threat);
+    $('bClass').textContent=d.cls;
+    $('bCount').textContent=String(bi+1).padStart(2,'0')+' / '+String(beasts.length).padStart(2,'0');
+    clearTimeout(bt); if(!reduce) bt=setTimeout(function(){beast(bi+1)},5000);
+  }
+  bThumbs.forEach(function(el){el.addEventListener('click',function(){beast(+el.dataset.i)})});
+  document.querySelector('.arrow-btn.prev').addEventListener('click',function(){beast(bi-1)});
+  document.querySelector('.arrow-btn.next').addEventListener('click',function(){beast(bi+1)});
+  var spot=document.querySelector('.bestiary');
+  spot.addEventListener('mouseenter',function(){clearTimeout(bt)});
+  spot.addEventListener('mouseleave',function(){beast(bi)});
+  beast(0);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){clearTimeout(bt);beast(bi)});
+
+  (function(){
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var tones={ember:[[255,255,255],[200,200,200],[150,150,150]],blood:[[255,255,255],[200,200,200],[150,150,150]]};
+    document.querySelectorAll('canvas.motes').forEach(function(cv){
+      var ctx=cv.getContext('2d'),pal=tones[cv.dataset.tone]||tones.ember,ps=[],w=0,h=0,dpr=1,raf=null,visible=false,last=0;
+      function make(randY){var c=pal[Math.random()*pal.length|0];return{x:Math.random()*w,y:randY?Math.random()*h:h+10,r:.45+Math.random()*.6,a:.25+Math.random()*.4,vy:-(4+Math.random()*10),vx:(Math.random()-.5)*3,ph:Math.random()*6.28,sw:.3+Math.random()*.6,tw:.4+Math.random()*.8,c:c}}
+      function size(){var r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+        var n=Math.round(Math.min(90,w*h/16000));ps=[];for(var i=0;i<n;i++)ps.push(make(true));draw(0)}
+      function draw(dt){ctx.clearRect(0,0,w,h);var t=performance.now()/1000;
+        for(var i=0;i<ps.length;i++){var p=ps[i];
+          if(dt){p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(t*p.sw+p.ph)*4)*dt;if(p.y<-10||p.x<-10||p.x>w+10)ps[i]=make(false)}
+          var al=p.a*(.65+.35*Math.sin(t*p.tw+p.ph)), edge=Math.min(1,p.y/120,(h-p.y)/120);al*=Math.max(0,edge);
+          ctx.fillStyle='rgba('+p.c+','+al+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}}
+      function loop(now){var dt=last?Math.min(.05,(now-last)/1000):0;last=now;draw(dt);raf=visible?requestAnimationFrame(loop):null}
+      size();window.addEventListener('resize',function(){clearTimeout(cv._rt);cv._rt=setTimeout(size,150)});
+      if(reduce)return;
+      new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&!raf){last=0;raf=requestAnimationFrame(loop)}}).observe(cv);
+    });
+  })();
+  var nav=document.getElementById('nav');
+  function onScroll(){nav.classList.toggle('solid',window.scrollY>40)}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+</body>
+</html>

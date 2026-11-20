@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Note — Ossuary Works</title>
+<meta name="description" content="How Ossuary Works handles your data: no accounts, no tracking, and game saves that stay in your own browser.">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--void:#07070a;--bone:#ece4d4;--ash:#a39c90;--dim:#6d675f;--blood:#b3121f;--glow:#ff2b3c;--ink:#1a110a;--ink-soft:#2b1d12;--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--bone);font-family:'Inter',system-ui,sans-serif;line-height:1.6;
+  background-image:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(179,18,31,.18),transparent 70%)}
+a{color:inherit}
+header{max-width:1200px;margin:0 auto;padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+header img{height:60px;width:auto}
+.back{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--ash);text-decoration:none;border-bottom:1px solid transparent;padding:6px 0}
+.back:hover{color:var(--bone);border-color:var(--glow)}
+main{max-width:860px;margin:40px auto 90px;padding:0 20px}
+.sheet{color:var(--ink);padding:70px clamp(26px,6vw,80px) 70px;
+  background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(90,55,25,.3) 100%),url(img/parchment.jpg) center/cover,#d9b98c;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.eyebrow{display:block;text-align:center;font-family:'Cinzel',serif;font-size:12px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--blood)}
+h1{text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(36px,6vw,56px);letter-spacing:.06em;text-transform:uppercase;line-height:1.05;margin-top:10px}
+.divider{display:block;width:min(320px,70%);margin:20px auto 10px}
+.updated{text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--ink-soft);margin-bottom:44px}
+.lead{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;line-height:1.55;color:#20150c;margin-bottom:40px}
+.lead::first-letter{font-family:'Cinzel Decorative',serif;float:left;font-size:76px;line-height:.8;padding:8px 12px 0 0;color:var(--blood)}
+h2{font-family:'Cinzel',serif;font-size:19px;font-weight:700;letter-spacing:.06em;margin:34px 0 10px;padding-top:26px;border-top:1px solid rgba(42,30,21,.25)}
+p,li{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;line-height:1.55;color:var(--ink-soft)}
+ul{list-style:none;display:grid;gap:8px;margin-top:8px}
+li{position:relative;padding-left:22px}
+li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--blood)}
+b{color:var(--ink);font-weight:700}
+.sheet a{color:#8e0d18;text-underline-offset:3px}
+footer{text-align:center;padding:0 20px 50px;color:var(--dim);font-size:13px}
+footer a{color:var(--ash)}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" aria-label="Ossuary Works home"><img src="img/logo-wordmark.svg" alt="Ossuary Works"></a>
+  <a class="back" href="index.html">← Back to the games</a>
+</header>
+
+<main>
+  <article class="sheet">
+    <span class="eyebrow">Ossuary Works</span>
+    <h1>Privacy Note</h1>
+    <img class="divider" src="img/divider-ink.png" alt="" aria-hidden="true">
+    <p class="updated">Last updated November 19, 2026</p>
+
+    <p class="lead">The short version: there are no accounts, no sign-ups and no tracking here. Your game progress lives in your own browser, and nobody else can see it.</p>
+
+    <h2>What we collect</h2>
+    <p>Nothing directly. Ossuary Works doesn't ask for your name or email, doesn't use analytics or advertising trackers, and doesn't set cookies.</p>
+
+    <h2>Your game saves</h2>
+    <p>Katabasis and Oathless save your progress using your browser's local storage. That means:</p>
+    <ul>
+      <li>Your save is stored <b>only on your device</b>, in the browser you played on.</li>
+      <li>It's never uploaded or sent anywhere.</li>
+      <li>Clearing your browser data, or playing in private/incognito mode, will erase it.</li>
+      <li>Your save doesn't carry over to another browser or device.</li>
+    </ul>
+
+    <h2>Services this site relies on</h2>
+    <p>Like any website, a few outside services see basic technical details such as your IP address and browser type when you visit:</p>
+    <ul>
+      <li><b>GitHub Pages</b> hosts the site and the games, and may log visits for security and reliability. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's privacy statement</a>.</li>
+      <li><b>Google Fonts</b> supplies the typefaces on this site. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a>.</li>
+    </ul>
+
+    <h2>Links to other sites</h2>
+    <p>Some links lead to other websites. Their own privacy policies apply once you leave Ossuary Works.</p>
+
+    <h2>Changes to this note</h2>
+    <p>If anything here changes, for example if ads are added in the future, this note will be updated before the change goes live, and the date at the top will change.</p>
+
+    <h2>Questions</h2>
+    <p>Reach out through the contact details on <a href="https://martinrodriguezdesign.com/" target="_blank" rel="noopener">martinrodriguezdesign.com</a>.</p>
+  </article>
+</main>
+
+<footer>© 2026 Martin Rodriguez · <a href="index.html">Ossuary Works</a></footer>
+</body>
+</html>
