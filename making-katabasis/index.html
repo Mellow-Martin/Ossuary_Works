@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How Katabasis Was Made — Ossuary Works</title>
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<meta name="description" content="The process behind Katabasis, a pixel-art turn-based RPG for phones built with Claude and Higgsfield.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: a descent in chapters. One dark column of reading text, wide figure rows, and a depth rail on the left that
+   tracks the 172 published builds from the first to the last chapter. Single theme: the game's own night palette. */
+:root{
+  color-scheme:dark;
+  --night:#1b1916; --plate:#262320; --plate-2:#332e29; --ink:#0f0d0b;
+  --cream:#ddd2b8; --ivory:#f6e6c4; --mist:#9a8f80; --rule:#4a423a;
+  --ember:#d0673a; --rust:#b5643a; --gold:#d6ae2c; --parch:#e7d5ad; --parch-ink:#3a2414;
+  --display:'IM Fell English SC','IM Fell English',Georgia,'Times New Roman',serif;
+  --serif:'IM Fell English',Georgia,'Times New Roman',serif;
+  --sans:'Alegreya Sans','Gill Sans','Trebuchet MS',system-ui,sans-serif;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--cream);font:400 18px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;height:auto;display:block}
+.px{image-rendering:pixelated;image-rendering:crisp-edges}
+a{color:var(--ivory);text-decoration-color:var(--rust);text-underline-offset:.2em}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ivory);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;color:var(--ivory);text-wrap:balance;margin:0}
+p{margin:0}
+
+/* page frame */
+.wrap{max-width:1120px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gut-r)}
+.read{max-width:64ch}
+section.ch{padding-block:96px 24px;position:relative}
+.eyebrow{display:flex;align-items:baseline;gap:14px;font:800 13px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--rust);margin-bottom:18px}
+.eyebrow .num{font:400 22px/1 var(--display);letter-spacing:0;color:var(--mist);text-transform:none}
+.ch h2{font-size:clamp(34px,5.2vw,58px);line-height:1.02}
+.lede{font:italic 400 clamp(19px,2vw,23px)/1.5 var(--serif);color:var(--cream);margin-top:18px}
+.body p+p{margin-top:1em}
+.body{margin-top:22px;color:#cfc4ab}
+.body b{color:var(--ivory);font-weight:700}
+.rule{height:1px;background:linear-gradient(90deg,var(--rule),transparent);margin:56px 0 0}
+
+/* depth rail */
+.rail{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);z-index:5;display:none;flex-direction:column;align-items:center;gap:10px;font:700 11px/1 var(--sans);letter-spacing:.1em;color:var(--mist)}
+.rail .track{position:relative;width:2px;height:46vh;background:linear-gradient(var(--rule),var(--rule)) center/2px 100% no-repeat}
+.rail .fill{position:absolute;left:0;top:0;width:2px;height:0;background:linear-gradient(var(--rust),var(--ember))}
+.rail .mark{position:absolute;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--ember);transform:rotate(45deg);box-shadow:0 0 12px rgba(208,103,58,.7)}
+.rail .now{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--cream);letter-spacing:.14em;min-height:7em;text-align:center}
+@media (min-width:1260px){.rail{display:flex}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--rule)}
+.hero::before{content:"";position:absolute;inset:0;background:url(img/bg_stone.png) 0 0/180px repeat;opacity:.18;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-block:max(40px,env(safe-area-inset-top,0px)) 56px}
+.hero .logo{width:min(440px,90%);margin:0 0 6px -6px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
+.hero h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;color:var(--cream)}
+.hero h1 em{font-style:normal;color:var(--ember)}
+.hero .lede{max-width:46ch}
+.phone{position:relative;justify-self:center;width:min(320px,78vw);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #3b342d,0 0 0 9px #14110f,0 0 0 10px #3b342d,0 30px 60px rgba(0,0,0,.6)}
+.phone video,.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phone .glogo{position:absolute;top:7%;left:10%;width:80%;height:auto;object-fit:contain;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5))}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;font:400 21px/1 var(--display);color:var(--ivory);text-decoration:none;border:14px solid transparent;border-image:url(img/ui_btn_frame.png) 16 / 14px round;background:linear-gradient(#c0663a,#7a3519) padding-box;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5)) drop-shadow(0 0 10px rgba(200,70,30,.45));transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.ghost{font:600 16px/1.3 var(--sans);color:var(--mist)}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:40px}
+.nums div{padding:22px 18px;border-left:1px solid var(--rule)}
+.nums div:first-child{border-left:0}
+.nums b{display:block;font:400 clamp(34px,4vw,50px)/1 var(--display);color:var(--ivory);font-variant-numeric:tabular-nums}
+.nums span{display:block;margin-top:8px;font:500 14px/1.35 var(--sans);color:var(--mist)}
+
+/* figures */
+figure{margin:0}
+figcaption{margin-top:10px;font:500 14px/1.45 var(--sans);color:var(--mist);max-width:52ch}
+figcaption b{color:var(--cream);font-weight:700}
+.figrow{display:grid;gap:28px;margin-top:40px;align-items:start}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shot{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #3b342d,0 18px 40px rgba(0,0,0,.45);background:#000}
+.stage{background:radial-gradient(120% 90% at 50% 40%,#3a332c,#1f1c19 70%);border:1px solid #352f29;border-radius:4px 14px 4px 14px;display:flex;align-items:flex-end;justify-content:center;gap:16px;padding:22px 18px 18px;min-height:220px;flex-wrap:wrap}
+.stage.mag{background:#ff00ff}
+.stage img{flex:none}
+.arrowto{display:flex;align-items:center;justify-content:center;font:400 30px/1 var(--display);color:var(--rust)}
+
+/* before / after */
+.ba{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center;margin-top:40px}
+.ba .tag{display:inline-block;margin-bottom:10px;font:800 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mist)}
+.ba .tag.after{color:var(--ember)}
+
+/* pipeline steps */
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
+.steps li{position:relative;padding:20px 22px 22px 0;border-top:2px solid var(--rule);counter-increment:s}
+.steps li::before{content:counter(s);display:block;font:400 32px/1 var(--display);color:var(--ember);margin-bottom:10px}
+.steps li::after{content:"";position:absolute;top:-6px;left:0;width:10px;height:10px;background:var(--rust);transform:rotate(45deg)}
+.steps h3{font-size:22px;line-height:1.1}
+.steps p{margin-top:8px;font-size:16px;line-height:1.5;color:#c2b79f}
+
+/* quote-like decision cards (parchment) */
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.note{background:radial-gradient(120% 90% at 50% 40%,#ead9b2,#d3ba8c);color:var(--parch-ink);padding:22px 22px 24px;border-radius:3px 12px 3px 12px;box-shadow:0 2px 0 #6b5236,0 14px 30px rgba(0,0,0,.35)}
+.note .k{font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#8a3a14}
+.note h3{margin-top:10px;font-size:22px;line-height:1.15;color:#3a2414}
+.note p{margin-top:10px;font:italic 17px/1.45 var(--serif);color:#4a3020}
+
+/* cast */
+.cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:40px}
+.boss{display:flex;flex-direction:column;gap:12px}
+.boss .stage{min-height:250px}
+.boss h3{font-size:22px}
+.boss q{display:block;font:italic 17px/1.4 var(--serif);color:var(--cream);quotes:"\201C" "\201D"}
+.boss small{font:600 13px/1.3 var(--sans);color:var(--mist)}
+
+/* system tokens */
+.swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:28px}
+.sw{display:flex;flex-direction:column;gap:8px;font:600 13px/1.3 var(--sans);color:var(--mist)}
+.sw i{display:block;height:64px;border-radius:3px 10px 3px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.sw b{color:var(--cream);font-weight:700}
+.kit{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end;margin-top:30px}
+.kit figure{display:flex;flex-direction:column;align-items:flex-start}
+
+/* chart */
+.chart{margin-top:36px;padding:26px 24px 18px;background:var(--plate);border:1px solid #39322b;border-radius:4px 16px 4px 16px;overflow-x:auto}
+.chart svg{display:block;min-width:620px;width:100%;height:auto}
+.chart text{font-family:var(--sans)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px;font:500 14px/1.3 var(--sans);color:var(--mist)}
+.legend i{display:inline-block;width:14px;height:8px;margin-right:6px;vertical-align:middle;border-radius:2px}
+
+/* songs */
+.songs{width:100%;border-collapse:collapse;margin-top:34px;font-size:16px}
+.songs th{font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mist);text-align:left;padding:0 14px 12px 0;border-bottom:1px solid var(--rule)}
+.songs td{padding:14px 14px 14px 0;border-bottom:1px solid #2f2a25;vertical-align:top;color:#cfc4ab}
+.songs td:first-child{font:400 20px/1.2 var(--display);color:var(--ivory);white-space:nowrap}
+.songs td.k{font-variant-numeric:tabular-nums;color:var(--cream);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+
+/* timeline */
+.tl{list-style:none;margin:40px 0 0;padding:0;border-left:2px solid var(--rule)}
+.tl li{position:relative;padding:0 0 30px 30px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;background:var(--night);border:2px solid var(--rust);transform:rotate(45deg)}
+.tl li.big::before{background:var(--ember);border-color:var(--ember)}
+.tl .d{font:800 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+.tl .d span{color:var(--mist);margin-left:10px;letter-spacing:.06em}
+.tl h3{margin-top:8px;font-size:24px}
+.tl p{margin-top:6px;color:#c2b79f;max-width:62ch}
+
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:40px}
+.loop div{padding:18px 16px 18px 0;border-top:2px solid var(--rust)}
+.loop b{display:block;font:400 22px/1.1 var(--display);color:var(--ivory)}
+.loop span{display:block;margin-top:8px;font-size:15px;line-height:1.45;color:#c2b79f}
+
+/* footer */
+.end{margin-top:110px;padding-block:72px 64px;border-top:1px solid var(--rule);position:relative;overflow:hidden}
+.end .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:center}
+.end h2{font-size:clamp(32px,4.6vw,52px)}
+.credits{margin-top:18px;font-size:16px;color:var(--mist);max-width:60ch}
+.credits b{color:var(--cream)}
+.end .icon{width:180px;border-radius:38px;box-shadow:0 0 0 1px #3b342d,0 20px 40px rgba(0,0,0,.5)}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:34px}
+  .c4,.cast{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps,.loop{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notes{grid-template-columns:1fr}
+  .swatches{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nums div:nth-child(3){border-left:0}
+  .nums div:nth-child(n+3){border-top:1px solid var(--rule)}
+}
+@media (max-width:620px){
+  body{font-size:17px}
+  section.ch{padding-block:72px 16px}
+  .c2,.c3,.c4,.cast{grid-template-columns:1fr}
+  .ba{grid-template-columns:1fr}
+  .ba .arrowto{transform:rotate(90deg)}
+  .steps,.loop{grid-template-columns:1fr}
+  .end .wrap{grid-template-columns:1fr}
+}
+.ow-back{position:absolute;z-index:6;top:max(16px,env(safe-area-inset-top,0px));left:var(--gut);display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mist);text-decoration:none;border:1px solid var(--rule);background:rgba(15,13,11,.6);backdrop-filter:blur(4px)}
+.ow-back:hover{color:var(--ivory);border-color:var(--rust)}
+.ow-back img{height:22px;width:auto}
+@media (max-width:900px){.hero .logo{margin-top:46px}}
+.end .home{display:inline-block;margin-top:22px;font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.end .home:hover{color:var(--ivory)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<a class="ow-back" href="../"><span aria-hidden="true">←</span> Ossuary Works</a>
+
+<nav class="rail" aria-hidden="true">
+  <span>v1</span>
+  <div class="track"><div class="fill" id="railFill"></div><div class="mark" id="railMark"></div></div>
+  <span>v172</span>
+  <span class="now" id="railNow">Oct 26</span>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <img class="logo px" src="img/logo.png" width="320" height="117" alt="Katabasis">
+      <h1>How it was made: <em>eleven days</em>, one HTML file, and a hero who climbs back up a mountain.</h1>
+      <p class="lede">Katabasis is a turn-based fantasy RPG for phones. It was built through conversation: human direction and taste, code by Claude, and art generated with Higgsfield, then cleaned up, fitted and sometimes redrawn by hand.</p>
+      <div class="cta">
+        <a class="btn" href="https://mellow-martin.github.io/Katabasis/">Play Katabasis</a>
+        <span class="ghost">Free in the browser · made for a phone held upright</span>
+      </div>
+    </div>
+    <div class="phone">
+      <video src="img/title_loop.mp4" poster="img/bg_title.png" autoplay muted loop playsinline aria-label="The title screen: the hero falling past a basalt cliff"></video>
+      <img class="glogo px" src="img/logo.png" alt="">
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- I · the brief -->
+<section class="ch" data-when="Oct 26" id="brief">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">I</span>The brief · Oct 26</div>
+    <div class="read">
+      <h2>A turn-based RPG you play with one thumb</h2>
+      <p class="lede">Pick a class, buy gear at the inn, then trade blows with monsters one turn at a time: strike, cast a skill, drink a potion or run. Win enough fights to face the region's boss, and climb toward a dragon.</p>
+      <div class="body">
+        <p>The rules were set on day one and never moved: <b>one self-contained HTML file</b> that opens anywhere, a <b>9:16 portrait</b> screen held in one hand, and <b>hi-bit pixel art</b> with grounded proportions, not chibi. The palette is soot, iron, rust and bone, lit by firelight.</p>
+        <p>Everything is inside that single file: code, 227 pieces of art, a looping title video and every sound. The build is about 9.5 MB and needs no server.</p>
+      </div>
+    </div>
+    <div class="nums">
+      <div><b>11</b><span>days, Oct 26 to Nov 5</span></div>
+      <div><b>172</b><span>published builds, each one tested</span></div>
+      <div><b>227</b><span>art files embedded in the game</span></div>
+      <div><b>0</b><span>audio files: every note is synthesized</span></div>
+    </div>
+
+    <div class="ba">
+      <figure>
+        <span class="tag">Oct 26 · first name</span>
+        <div class="stage" style="min-height:180px;align-items:center"><img class="px" src="img/old_logo.png" width="300" height="122" alt="The first wordmark, Emberfall Chronicles"></div>
+      </figure>
+      <div class="arrowto" aria-hidden="true">→</div>
+      <figure>
+        <span class="tag after">Oct 28 · launch name</span>
+        <div class="stage" style="min-height:180px;align-items:center"><img class="px" src="img/logo.png" width="320" height="117" alt="The Katabasis wordmark"></div>
+      </figure>
+    </div>
+    <div class="read body">
+      <p>It began as <b>Emberfall Chronicles</b>. Two days in it was renamed <b>Katabasis</b>, the Greek word for a hero's descent into the underworld. The game is the climb back out. Emberfall survives as the name of the land on the map.</p>
+    </div>
+  </div>
+</section>
+
+<!-- II · the story -->
+<section class="ch" data-when="Oct 28" id="story">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">II</span>The story · Oct 28</div>
+    <div class="read">
+      <h2>You reached the dragon. You were not enough.</h2>
+      <p class="lede">The game opens after the hero has already lost: thrown off the Caldera, falling the whole height of the mountain, waking at its foot.</p>
+    </div>
+    <div class="figrow c3">
+      <figure><div class="shot"><img class="px" src="img/story_fall.png" width="360" height="480" alt="Vyrmalax the wyrm at the rim of the Caldera"></div><figcaption><b>The fall.</b> Vyrmalax at the Caldera's rim: “Another nuisance comes to me.”</figcaption></figure>
+      <figure><div class="shot"><img class="px" src="img/story_wake.png" width="360" height="480" alt="The hero waking at the foot of the mountain"></div><figcaption><b>The wake.</b> Somehow, at the bottom, you woke. Lanternhold waits in the valley.</figcaption></figure>
+      <figure><div class="shot"><img class="px" src="img/story_lantern.png" width="360" height="480" alt="The innkeeper at a wall of lanterns"></div><figcaption><b>The lantern.</b> Lanternhold lights one for every climber. “Your lantern never went out.”</figcaption></figure>
+    </div>
+    <div class="read body">
+      <p>The climb runs <b>Lanternhold → Mosswood → the Crypt → the Cinder Peaks → the Caldera</b>. The twist: the dragon was never the villain. It was holding back an endless horde beyond the rim. Kill it, and the <b>Pale Reach</b> opens, where the Hollowborn pour through and the game turns into a survival mode.</p>
+      <p>Early on the hero answered each boss with a short line. Those lines were cut on Nov 2: <b>the hero never speaks</b>, so the player is the hero's voice. Bosses get one dark sentence on the way in and one on the way out.</p>
+    </div>
+    <div class="cast">
+      <div class="boss"><div class="stage"><img class="px" src="img/boss_rootmaw.png" width="165" height="170" alt="Old Rootmaw, a rotten tree giant"></div><h3>Old Rootmaw</h3><small>Mosswood · first boss</small><q>Let’s see how many times you fall.</q></div>
+      <div class="boss"><div class="stage"><img class="px" src="img/boss_bishop.png" width="149" height="180" alt="The Hollow Bishop, a hooded priest"></div><h3>The Hollow Bishop</h3><small>The Crypt · secretly serves the horde</small><q>You only open the door wider.</q></div>
+      <div class="boss"><div class="stage"><img class="px" src="img/boss_wyrm.png" width="171" height="192" alt="Vyrmalax, a black dragon"></div><h3>Vyrmalax</h3><small>The Caldera · the keeper of the door</small><q>Now… who keeps the door?</q></div>
+      <div class="boss"><div class="stage"><img class="px" src="img/boss_pallbearer.png" width="170" height="178" alt="The Pallbearer, champion of the Hollowborn"></div><h3>The Pallbearer</h3><small>The Pale Reach · every tenth wave</small><q>Another… will carry it.</q></div>
+    </div>
+  </div>
+</section>
+
+<!-- III · art pipeline -->
+<section class="ch" data-when="Oct 26" id="art">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">III</span>The art pipeline</div>
+    <div class="read">
+      <h2>Generated on magenta, finished in code</h2>
+      <p class="lede">Nearly every sprite, icon and backdrop started as a Higgsfield image. None of them went into the game as generated.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Prompt</h3><p>Nano Banana 2.1, with a fixed recipe: hi-bit pixel art, dark 1px outline, light from the top left, a limited palette, on flat magenta.</p></li>
+      <li><h3>Pick</h3><p>Each request came back as two or three takes. A person chose one, sent notes for another round, or redrew it by hand.</p></li>
+      <li><h3>Clean</h3><p>Python scripts key out the magenta, remove its pink fringe, cut the sheet apart, shrink it to game size and cut it to 28–96 colours.</p></li>
+      <li><h3>Fit</h3><p>Scripts measure what the game needs: where a hand grips a sword, where a face sits in a portrait, how a tall scene lines up.</p></li>
+    </ol>
+
+    <div class="ba">
+      <figure><span class="tag">As generated · 1024 px</span><div class="stage mag" style="padding:0;min-height:0"><img src="img/raw_thornwolf.jpg" width="640" height="640" alt="A thorn-backed wolf on a magenta background, as Higgsfield returned it"></div></figure>
+      <div class="arrowto" aria-hidden="true">→</div>
+      <figure><span class="tag after">In the game · 113 × 76 px, shown at 3×</span><div class="stage" style="min-height:300px;align-items:center"><img class="px" src="img/enemy_thornwolf_1.png" width="339" height="228" alt="The finished Thornwolf sprite"></div></figure>
+    </div>
+
+    <div class="figrow c2">
+      <figure>
+        <div class="stage mag" style="padding:0;min-height:0"><img src="img/raw_rim_swords.jpg" width="960" height="536" alt="Three swords on magenta, laid diagonally"></div>
+        <figcaption><b>Weapons</b> come on one sheet, laid diagonally. A cutter finds each blade, then records its grip point and angle so the hero holds it at the right spot.</figcaption>
+      </figure>
+      <figure>
+        <div class="stage" style="min-height:0;padding:26px 18px;align-items:flex-end">
+          <img class="px" src="img/held_rw1.png" width="132" height="192" alt="Rimguard Blade">
+          <img class="px" src="img/held_rw2.png" width="130" height="192" alt="Pallcleaver">
+          <img class="px" src="img/held_rw3.png" width="132" height="192" alt="Doorwarden">
+        </div>
+        <figcaption>Rimguard Blade, Pallcleaver and Doorwarden, cut to 96 px tall, plus a 48 px shop icon for each.</figcaption>
+      </figure>
+    </div>
+
+    <div class="figrow c2" style="margin-top:56px">
+      <div class="read body" style="margin-top:0">
+        <h3 style="font-size:28px">One outfit, two heroes</h3>
+        <p>Every class can be played as a man or a woman, in eight outfits each: <b>48 hero sprites</b>. The women were generated from the men's sheets, then a script fitted each one onto the man's silhouette, scaling and shifting until the shapes overlapped as closely as possible (a match of .88 to .96).</p>
+        <p>That fit is what lets both share one set of grip points. Swap the sword and it lands in her hand exactly where it lands in his.</p>
+      </div>
+      <figure>
+        <div class="stage" style="padding:0;min-height:0;background:#ff4dff"><img src="img/raw_warrior_female.jpg" width="960" height="320" alt="Five women warriors in five armor sets on magenta"></div>
+        <div class="stage" style="margin-top:14px;min-height:0;padding:22px 14px 16px;gap:10px">
+          <img class="px" src="img/hero_warrior_f_a0.png" width="81" height="129" alt="">
+          <img class="px" src="img/hero_warrior_f_a1.png" width="81" height="129" alt="">
+          <img class="px" src="img/hero_warrior_f_a2.png" width="81" height="129" alt="">
+          <img class="px" src="img/hero_warrior_f_a3.png" width="81" height="129" alt="">
+          <img class="px" src="img/hero_warrior_a2.png" width="81" height="128" alt="">
+        </div>
+        <figcaption>The women's warrior sheet, then four of her outfits fitted in, beside his version of the same plate on the right.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- IV · iteration -->
+<section class="ch" data-when="Nov 2" id="iteration">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">IV</span>Taste, round by round · Nov 2–3</div>
+    <div class="read">
+      <h2>The first take was rarely the one</h2>
+      <p class="lede">Most of the work was judgement: looking at a take, saying what was off, and asking for the next one.</p>
+    </div>
+
+    <div class="ba">
+      <figure><span class="tag">Before</span><div class="stage" style="min-height:220px;align-items:center"><img class="px" src="img/old_boon_ward.png" alt="A plain shield with an R on it" style="width:auto;height:150px"></div></figure>
+      <div class="arrowto" aria-hidden="true">→</div>
+      <figure><span class="tag after">After</span><div class="stage" style="min-height:220px;align-items:center;gap:30px"><img src="img/raw_pendant.jpg" width="150" height="150" alt="A gothic reliquary pendant on magenta" style="border-radius:4px"><img class="px" src="img/boon_ward.png" width="104" height="160" alt="The finished Rune Ward icon"></div></figure>
+    </div>
+    <div class="read body"><p>The <b>Rune Ward</b> boon was a shield with a letter R on it. The first redraw used Norse runes, which read as the wrong culture. "Something more medieval European" led to a gothic reliquary pendant, cleaned to 26 × 40 pixels.</p></div>
+
+    <div class="notes">
+      <div class="note"><span class="k">Armor · Nov 3</span><h3>Remove the lanterns and runes</h3><p>The first endgame armor glowed with lanterns and rune marks. It was redone as plain blackened iron, leather, brass and gold.</p></div>
+      <div class="note"><span class="k">Transitions · Nov 2</span><h3>“It feels like a little much”</h3><p>A page-turn sweep and sound on every screen change. It was cut back by frequency: full turn for big moves, a quiet fade for menus, nothing into a fight.</p></div>
+      <div class="note"><span class="k">Heroes · Nov 2</span><h3>More feminine, black hair</h3><p>Round one of the women heroes kept the men's bulk. Round two fitted the armor to her shape and kept the same armor type.</p></div>
+    </div>
+
+    <div class="figrow c2" style="margin-top:56px">
+      <figure>
+        <div class="stage" style="padding:0;min-height:0;background:#ff00ff"><img src="img/raw_rim_armor.jpg" width="960" height="536" alt="Three endgame warrior armor sets on magenta"></div>
+        <figcaption><b>Forged for the Rim.</b> The plain redo of the endgame armor, as generated.</figcaption>
+      </figure>
+      <figure>
+        <div class="stage" style="min-height:0;padding:22px 14px 16px">
+          <img class="px" src="img/hero_warrior_a4.png" width="122" height="192" alt="Rimguard Mail">
+          <img class="px" src="img/hero_warrior_a5.png" width="122" height="192" alt="Pallward Harness">
+          <img class="px" src="img/hero_warrior_a6.png" width="122" height="192" alt="Doorwarden's Mail">
+        </div>
+        <figcaption>Rimguard Mail, Pallward Harness and Doorwarden's Mail, fitted onto the warrior's existing frame.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- V · interface -->
+<section class="ch" data-when="Nov 2" id="ui">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">V</span>The interface · Oct 27–Nov 3</div>
+    <div class="read">
+      <h2>Mock it up first, then build it</h2>
+      <p class="lede">Screens were sketched before they were coded. Some sketches were paintovers of the game's own screenshots, some were design canvases with options side by side.</p>
+    </div>
+
+    <div class="ba">
+      <figure><span class="tag">Town · before Nov 2</span><div class="shot"><img src="img/shot_town_before.jpg" width="555" height="978" alt="The old town screen with four large menu tiles under the scene"></div></figure>
+      <div class="arrowto" aria-hidden="true">→</div>
+      <figure><span class="tag after">Town · Nov 2, option B</span><div class="shot"><img src="img/shot_town_after.jpg" width="552" height="847" alt="The new town screen with a bottom dock and a raised Battle Map medallion"></div></figure>
+    </div>
+    <div class="read body">
+      <p>Four big tiles took a third of the screen. Two layouts were mocked up and option B won: a bottom dock with five icons and a raised <b>Battle Map</b> medallion in the middle, under the thumb. The scene grew into the space it freed, and the XP bar moved up under the health bars so the medallion never covers it.</p>
+    </div>
+
+    <div class="figrow c4">
+      <figure><div class="shot"><img src="img/ref_inn.jpg" width="553" height="977" alt="A mockup of the Inn shop"></div><figcaption><b>Inn mockup.</b> Preview on the left, a scrolling list on the right, rest pinned below.</figcaption></figure>
+      <figure><div class="shot"><img src="img/shot_inn.jpg" width="558" height="980" alt="The built Inn shop with the Inn and Rim Gear tabs"></div><figcaption><b>Inn, built.</b> The hero tries on whatever is selected. Endgame gear sits under its own tab.</figcaption></figure>
+      <figure><div class="shot"><img src="img/ref_map.jpg" width="451" height="650" alt="A map mockup with the trails redrawn by hand"></div><figcaption><b>Map reroute.</b> Trails sketched over a screenshot, then traced into the game point by point.</figcaption></figure>
+      <figure><div class="shot"><img src="img/shot_victory_before.jpg" width="549" height="972" alt="The victory scroll with a boss call and two other buttons"></div><figcaption><b>Victory scroll.</b> Three buttons that looked alike. The boss call became the one orange button.</figcaption></figure>
+    </div>
+
+    <div class="rule"></div>
+    <div class="read" style="margin-top:48px">
+      <h3 style="font-size:30px">A design system the game reads from</h3>
+      <div class="body">
+        <p>On Nov 2 the look was written down as a design system: colour tokens, type styles, the "leaf corner" shape, pixel-art rules and the art recipe. New screens are checked against it. One rule shaped the most: <b>no plain rectangles</b>. A panel is either framed by pixel art or has no box at all.</p>
+      </div>
+    </div>
+    <div class="swatches" role="list">
+      <div class="sw" role="listitem"><i style="background:#1b1916"></i><b>Night</b>Base ground</div>
+      <div class="sw" role="listitem"><i style="background:#ddd2b8"></i><b>Cream</b>Primary text</div>
+      <div class="sw" role="listitem"><i style="background:linear-gradient(#b65d32,#6e3219)"></i><b>Ember</b>The one call to action</div>
+      <div class="sw" role="listitem"><i style="background:#b5643a"></i><b>Leaf rust</b>Marks and rings</div>
+      <div class="sw" role="listitem"><i style="background:linear-gradient(#f5e07a,#d6ae2c)"></i><b>XP gold</b>Experience</div>
+      <div class="sw" role="listitem"><i style="background:radial-gradient(#e7d5ad,#b99a68)"></i><b>Parchment</b>Scrolls and notices</div>
+    </div>
+    <div class="kit">
+      <figure><img class="px" src="img/ui_scroll.png" width="152" height="200" alt="The scroll frame"><figcaption>Victory scroll</figcaption></figure>
+      <figure><img class="px" src="img/ui_dialog.png" width="162" height="118" alt="The iron dialogue frame"><figcaption>Dialogue plate</figcaption></figure>
+      <figure><img class="px" src="img/ui_paper.png" width="240" height="116" alt="Scorched charcoal paper"><figcaption>Boon card paper</figcaption></figure>
+      <figure><img class="px" src="img/dock_medal.png" width="88" height="88" alt="The dock medallion"><figcaption>Map medallion</figcaption></figure>
+      <figure style="flex-direction:row;gap:14px;align-items:flex-end;flex-wrap:wrap">
+        <img class="px" src="img/dock_hero.png" width="58" height="80" alt="Hero">
+        <img class="px" src="img/dock_bag.png" width="78" height="80" alt="Bag">
+        <img class="px" src="img/dock_inn.png" width="74" height="80" alt="Inn">
+        <img class="px" src="img/dock_gear.png" width="76" height="76" alt="Settings">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- VI · balance -->
+<section class="ch" data-when="Nov 3" id="balance">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">VI</span>Numbers before feelings · Oct 27 &amp; Nov 3</div>
+    <div class="read">
+      <h2>A bot plays the game so the tuning is measured</h2>
+      <p class="lede">Balance changes were tested by a bot that drives the game's real combat code, hundreds of runs at a time, with the animations skipped.</p>
+      <div class="body">
+        <p>The first pass found fights lasting one to three turns and a Mage who beat the first boss at level 1 in 97% of tries. After it: regular fights take three to five turns, and a patient player clears every boss on the first try.</p>
+        <p>The endgame posed a harder problem. In the Pale Reach every class stalled at <b>wave 19</b>, one short of the first Pallbearer, whatever its gear or level, because the Hollowborn scale with the hero. Adding raw defense made ordinary waves deal 1 damage, so that fix was thrown out. Instead, three tiers of <b>Rim gear</b> carry stats that only work against the Hollowborn, each unlocked by holding more waves.</p>
+      </div>
+    </div>
+    <div class="chart">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Median waves held in the Pale Reach by gear. Best old gear: 19. Rim tier 1 at level 13: 24 to 29. Tier 2 at level 15: 34 to 39. Tier 3 at level 17: 44 to 49.">
+        <defs>
+          <linearGradient id="emb" x1="0" x2="1"><stop offset="0" stop-color="#b5643a"/><stop offset="1" stop-color="#e07a45"/></linearGradient>
+        </defs>
+        <!-- scale: x = 190 + w*11 for w in 0..50 -->
+        <g stroke="#3a332c" stroke-width="1">
+          <line x1="190" y1="20" x2="190" y2="250"/><line x1="300" y1="20" x2="300" y2="250"/><line x1="410" y1="20" x2="410" y2="250"/><line x1="520" y1="20" x2="520" y2="250"/><line x1="630" y1="20" x2="630" y2="250"/><line x1="740" y1="20" x2="740" y2="250"/>
+        </g>
+        <g fill="#9a8f80" font-size="13" text-anchor="middle">
+          <text x="190" y="272">0</text><text x="300" y="272">10</text><text x="410" y="272">20</text><text x="520" y="272">30</text><text x="630" y="272">40</text><text x="740" y="272">50</text>
+          <text x="465" y="294" font-size="12" letter-spacing="1.5">WAVES HELD (MEDIAN OF BOT RUNS)</text>
+        </g>
+        <g fill="#c25a32" font-size="11" text-anchor="middle" opacity=".9">
+          <text x="300" y="14">Pallbearer</text><text x="410" y="14">Pallbearer</text><text x="520" y="14">Pallbearer</text><text x="630" y="14">Pallbearer</text>
+        </g>
+        <g fill="#ddd2b8" font-size="15" text-anchor="end">
+          <text x="176" y="64">Best old gear</text>
+          <text x="176" y="118">Rim tier 1 · Lv 13</text>
+          <text x="176" y="172">Rim tier 2 · Lv 15</text>
+          <text x="176" y="226">Rim tier 3 · Lv 17</text>
+        </g>
+        <rect x="190" y="50" width="209" height="20" rx="3" fill="#5a4f44"/>
+        <rect x="190" y="104" width="264" height="20" rx="3" fill="#6b4a33"/>
+        <rect x="454" y="104" width="55" height="20" rx="3" fill="url(#emb)"/>
+        <rect x="190" y="158" width="374" height="20" rx="3" fill="#6b4a33"/>
+        <rect x="564" y="158" width="55" height="20" rx="3" fill="url(#emb)"/>
+        <rect x="190" y="212" width="484" height="20" rx="3" fill="#6b4a33"/>
+        <rect x="674" y="212" width="55" height="20" rx="3" fill="url(#emb)"/>
+        <g fill="#f6e6c4" font-size="14" font-weight="700">
+          <text x="407" y="65">19</text>
+          <text x="517" y="119">24–29</text>
+          <text x="627" y="173">34–39</text>
+          <text x="737" y="227" text-anchor="end" dy="-16">44–49</text>
+        </g>
+      </svg>
+      <div class="legend"><span><i style="background:#5a4f44"></i>Where every class stalled before</span><span><i style="background:linear-gradient(90deg,#b5643a,#e07a45)"></i>Median range across the three classes</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- VII · the pale reach -->
+<section class="ch" data-when="Oct 28" id="reach">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">VII</span>The endgame · Oct 28–Nov 3</div>
+    <div class="figrow c2" style="margin-top:0;align-items:center">
+      <div class="read">
+        <h2>Hold the Rim</h2>
+        <p class="lede">The old “Final Stand” of endless waves became a place with a story: the Pale Reach, beyond the dead dragon's door.</p>
+        <div class="body">
+          <p>Four kinds of <b>Hollowborn</b>, corrupted soldiers in scavenged armour, come wave after wave. A Pall Brute every fifth wave, the Pallbearer every tenth. Their hits leave <b>Blight</b>, which eats into maximum health.</p>
+          <p>Every third wave held, you choose one of three <b>boons</b>. Lasting ones stack, and their totals sit in the corner of the battle.</p>
+        </div>
+        <div class="kit" style="gap:18px">
+          <img class="px" src="img/boon_whet.png" width="78" height="80" alt="Whetstone">
+          <img class="px" src="img/boon_ward.png" width="52" height="80" alt="Rune Ward">
+          <img class="px" src="img/boon_well.png" width="72" height="80" alt="Mana Well">
+          <img class="px" src="img/boon_cleanse.png" width="72" height="80" alt="Purifying Flame">
+          <img class="px" src="img/boon_wind.png" width="80" height="70" alt="Second Wind">
+          <img class="px" src="img/boon_kit.png" width="80" height="74" alt="Field Kit">
+        </div>
+      </div>
+      <figure><div class="shot" style="max-width:360px;margin-inline:auto"><img class="px" src="img/tbg_reach.jpg" width="360" height="482" alt="The Pale Reach: a grey, dead plain under a pale sky"></div></figure>
+    </div>
+    <div class="stage" style="margin-top:40px;gap:28px;padding:30px 20px 20px">
+      <img class="px" src="img/enemy_hb_soldier.png" width="173" height="180" alt="Hollowborn Soldier">
+      <img class="px" src="img/enemy_hb_sapper.png" width="158" height="147" alt="Hollowborn Sapper">
+      <img class="px" src="img/enemy_hb_shrieker.png" width="189" height="159" alt="Hollowborn Shrieker">
+      <img class="px" src="img/enemy_hb_brute.png" width="200" height="198" alt="Pall Brute">
+    </div>
+    <p class="figcap" style="margin-top:10px;font:500 14px/1.45 var(--sans);color:var(--mist)">Soldier, Sapper, Shrieker and Pall Brute. Each one has its own voice, its own hit effect and its own way of attacking.</p>
+  </div>
+</section>
+
+<!-- VIII · sound -->
+<section class="ch" data-when="Nov 2" id="sound">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">VIII</span>Sound · Oct 27–Nov 2</div>
+    <div class="read">
+      <h2>Eight songs, written as code</h2>
+      <p class="lede">There is no audio file in the game. Harps, lutes, war drums, an organ and a horn are all built from oscillators and noise when the music plays.</p>
+      <div class="body">
+        <p>Every attack sounds like the weapon in hand, and every enemy has its own voice. The town theme starts on the title theme's next beat, so leaving the menu feels like one piece of music walking into a tavern.</p>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="songs">
+        <thead><tr><th scope="col">Song</th><th scope="col">Key · time</th><th scope="col">Built from</th></tr></thead>
+        <tbody>
+          <tr><td>Title</td><td class="k">D minor</td><td>Harp and drone; a flute enters after fifteen seconds</td></tr>
+          <tr><td>Wake</td><td class="k">A minor · 3/4</td><td>Slow lament under the opening story cards: organ, low harp, bells</td></tr>
+          <tr><td>Lanternhold</td><td class="k">D minor · 6/8</td><td>Tavern tune on the title's flute motif: lute, frame drum, shaker</td></tr>
+          <tr><td>Battle</td><td class="k">E minor · 150 bpm</td><td>Galloping bass, war drums and snare, a horn call in the second half</td></tr>
+          <tr><td>Old Rootmaw</td><td class="k">C minor</td><td>Log-drum war dance with a growling horn</td></tr>
+          <tr><td>Hollow Bishop</td><td class="k">D minor · 3/4</td><td>Requiem: organ, funeral bells, harp</td></tr>
+          <tr><td>Vyrmalax</td><td class="k">E Phrygian</td><td>Gallop with war drums and a horn melody</td></tr>
+          <tr><td>The Pale Reach</td><td class="k">C minor</td><td>March: organ drone, drums on every beat, choir pad, a sour bell</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- IX · feel -->
+<section class="ch" data-when="Oct 27" id="feel">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">IX</span>Feel · Oct 27</div>
+    <div class="figrow c2" style="margin-top:0;align-items:center">
+      <div class="read">
+        <h2>Sixty milliseconds of stillness</h2>
+        <div class="body">
+          <p>A turn-based game can still hit hard. Each attack winds back, snaps to contact and <b>freezes for about 60 ms</b> before it recovers. The target flashes white, gets knocked back and squashes. Critical hits shake the screen. Damage numbers pop past their size and settle.</p>
+          <p>Spells gather at the hand for a quarter second before they fly. Under a quarter health, the edges of the screen pulse red. Phones buzz on hits, and every bit of motion turns off for players who ask their device for less.</p>
+        </div>
+      </div>
+      <div class="stage" style="gap:22px;align-items:center;padding:30px">
+        <figure><img class="px" src="img/fx_fireburst.png" width="152" height="152" alt="Firebolt impact"><figcaption>Firebolt</figcaption></figure>
+        <figure><img class="px" src="img/fx_frostburst.png" width="136" height="144" alt="Frost Lance impact"><figcaption>Frost Lance</figcaption></figure>
+        <figure><img class="px" src="img/fx_cleave.png" width="160" height="160" alt="Cleave"><figcaption>Cleave</figcaption></figure>
+        <figure><img class="px" src="img/fx_venom.png" width="140" height="148" alt="Venom Edge"><figcaption>Venom Edge</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- X · the loop -->
+<section class="ch" data-when="Nov 4" id="loop">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">X</span>How the work moved</div>
+    <div class="read">
+      <h2>One change at a time, 172 times</h2>
+      <p class="lede">Each request went around the same loop, and nothing reached the published game without a screenshot check.</p>
+    </div>
+    <div class="loop">
+      <div><b>Ask</b><span>One request in plain words: “center all heads and faces to the portraits”.</span></div>
+      <div><b>Explain</b><span>Before iterating, a short read on why the current version works or doesn't.</span></div>
+      <div><b>Mock up</b><span>For anything visual and new: options side by side to choose from.</span></div>
+      <div><b>Build</b><span>A small patch script edits the game's source, then the single file is rebuilt.</span></div>
+      <div><b>Check</b><span>A headless browser loads the build and takes screenshots of the change.</span></div>
+      <div><b>Publish</b><span>A new numbered version goes live. The change is written into the handoff log.</span></div>
+    </div>
+    <div class="read body" style="margin-top:36px">
+      <p>The <b>handoff log</b> is a plain text file that grew to about 250 lines. Each new session starts by reading it, so nothing depends on anyone remembering where the hero's sword hand is (44, 65 pixels, angled at −58°).</p>
+    </div>
+  </div>
+</section>
+
+<!-- XI · timeline -->
+<section class="ch" data-when="Nov 5" id="timeline">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">XI</span>The eleven days</div>
+    <ol class="tl">
+      <li><div class="d">Oct 26</div><h3>First art</h3><p>Classes, enemies, backdrops and the UI kit generated in batches and cut into sprites.</p></li>
+      <li class="big"><div class="d">Oct 27</div><h3>The game feels like a game</h3><p>Combat impact, synthesized sound and music, the Inn and equipment screens from mockups, and the first balance pass.</p></li>
+      <li class="big"><div class="d">Oct 28</div><h3>Katabasis</h3><p>The rename, the falling-hero title video, the story and boss lines, town and battle tips, and the Pale Reach horde mode.</p></li>
+      <li><div class="d">Nov 2<span>v139–v150</span></div><h3>A system and a cast</h3><p>The design system, the town dock, new town music, page-turn transitions, a silent hero, and women heroes for every class.</p></li>
+      <li><div class="d">Nov 3<span>v151–v165</span></div><h3>The endgame</h3><p>Forged for the Rim gear and art, a clearer victory screen, boons on charcoal paper, and Inn tabs.</p></li>
+      <li><div class="d">Nov 4<span>v166</span></div><h3>Every face centred</h3><p>All 19 enemy portraits placed by hand; the 48 hero sprites find their own heads.</p></li>
+      <li><div class="d">Nov 5<span>v167–v172</span></div><h3>Ready to share</h3><p>The app icon, a setting to skip boss scenes, and a last line for Old Rootmaw.</p></li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="end" data-when="Nov 5" id="play">
+  <div class="wrap">
+    <div>
+      <h2>Climb it yourself</h2>
+      <p class="lede" style="max-width:44ch">Three classes, four regions, four bosses and a horde that does not end. It runs in any phone browser.</p>
+      <div class="cta"><a class="btn" href="https://mellow-martin.github.io/Katabasis/">Play Katabasis</a></div>
+      <p class="credits">Built with <b>Claude</b> (code, tools, art clean-up and music) and <b>Higgsfield</b> (images with Nano Banana 2.1, the title video with Seedance). Every image was chosen, and often sent back, by hand.</p>
+      <a class="home" href="../">← Back to Ossuary Works</a>
+    </div>
+    <img class="icon" src="img/icon_final.jpg" width="640" height="640" alt="The Katabasis app icon: a knight at the Caldera's edge under a dragon">
+  </div>
+</footer>
+
+<script>
+(() => {
+  const fill = document.getElementById('railFill'), mark = document.getElementById('railMark'), now = document.getElementById('railNow');
+  const parts = [...document.querySelectorAll('[data-when]')];
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    fill.style.height = (p * 100) + '%'; mark.style.top = (p * 100) + '%';
+    let cur = parts[0];
+    for (const s of parts) if (s.getBoundingClientRect().top < innerHeight * .45) cur = s;
+    if (cur && now.textContent !== cur.dataset.when) now.textContent = cur.dataset.when;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, {passive: true});
+  addEventListener('resize', update);
+  update();
+  const v = document.querySelector('.phone video');
+  if (v && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+})();
+</script>
+</body>
+</html>

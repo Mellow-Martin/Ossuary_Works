@@ -1,0 +1,10 @@
+{
+  // Cloudflare settings for the Ossuary Works site.
+  // This is a plain static site: no build step, no server code.
+  "name": "ossuary-works",
+  "compatibility_date": "2026-11-19",
+  "assets": {
+    // Serve every file in the repo root (index.html, privacy.html, img/)
+    "directory": "./"
+  }
+}

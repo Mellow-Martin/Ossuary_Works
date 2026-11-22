@@ -45,12 +45,15 @@ nav .btn{padding:10px 22px;font-size:12px}
 
 /* HERO */
 .hero{position:relative;height:100vh;min-height:640px;max-height:980px;overflow:hidden;display:flex;align-items:center}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.slide{position:absolute;inset:-28px;opacity:0;transition:opacity 1.2s ease;will-change:transform}
 .slide.on{opacity:1}
 .slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 9s ease-out}
 .slide.on img{transform:scale(1)}
 .slide.kat img{object-position:62% 40%}
 .slide.oath img{object-position:72% 40%}
+.slide.cat img{object-position:60% 50%;image-rendering:pixelated;transform-origin:62% 88%;transform:translateX(14%) scale(1.32)}
+.slide.cat.on img{transform:translateX(14%) scale(1.26)}
+.frame img.pixel{image-rendering:pixelated}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(90deg,rgba(7,7,10,.92) 0%,rgba(7,7,10,.65) 34%,rgba(7,7,10,.1) 62%,transparent 100%),
              linear-gradient(0deg,var(--void) 0%,rgba(7,7,10,.2) 30%,transparent 50%),
@@ -62,6 +65,7 @@ nav .btn{padding:10px 22px;font-size:12px}
 .eyebrow{display:flex;align-items:center;gap:14px;color:var(--glow);margin-bottom:22px}
 .eyebrow::before{content:"";width:34px;height:1px;background:currentColor}
 .oath-c .eyebrow{color:var(--moon)}
+.cat-c .eyebrow{color:#f2c14e}
 .hero h1{display:inline-block;padding-right:.1em;font-family:var(--display);font-weight:900;font-size:clamp(44px,6.6vw,96px);line-height:.95;letter-spacing:.06em;text-transform:uppercase;
   background:linear-gradient(180deg,#fff 30%,#bfb6a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.7))}
 .hero .quote{margin:24px 0 34px;font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.5;color:#d7cfc2;max-width:470px}
@@ -104,10 +108,10 @@ section{position:relative}
 .realm:last-of-type{margin-bottom:0}
 .realm.flip{grid-template-columns:1fr 1.35fr}
 .realm.flip .frame{order:2}
-.frame{position:relative;display:block;text-decoration:none;aspect-ratio:16/10;clip-path:polygon(1.5% 2%,12% 0,30% 1.6%,52% .3%,74% 1.8%,98.5% 0,100% 20%,98.8% 48%,100% 78%,98.6% 100%,70% 98.4%,44% 100%,20% 98.2%,0 100%,1.2% 70%,0 40%)}
-.frame img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s}
+.frame{position:relative;overflow:hidden;display:block;text-decoration:none;aspect-ratio:16/10;clip-path:polygon(1.5% 2%,12% 0,30% 1.6%,52% .3%,74% 1.8%,98.5% 0,100% 20%,98.8% 48%,100% 78%,98.6% 100%,70% 98.4%,44% 100%,20% 98.2%,0 100%,1.2% 70%,0 40%)}
+.frame img{width:100%;height:100%;object-fit:cover;--py:0px;--s:1.12;transform:translate3d(0,var(--py),0) scale(var(--s));transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s;will-change:transform}
 .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,7,10,.55),transparent 40%);transition:opacity .4s}
-.frame:hover img{transform:scale(1.05);filter:saturate(1.15)}
+.frame:hover img{--s:1.17;filter:saturate(1.15)}
 .frame .play-hint{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:all .35s;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:rgba(7,7,10,.6);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(4px)}
 .frame:hover .play-hint{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .frame .play-hint svg{width:26px;margin-left:5px;fill:#fff}
@@ -116,12 +120,22 @@ section{position:relative}
 .dot.amber{background:#ffb238;box-shadow:0 0 10px #ffb238}
 .info{text-align:center}
 .emblem{display:block;height:128px;width:auto;margin:0 auto 20px;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 35%,transparent))}
-.kat-i{--c:var(--ember)} .oath-i{--c:var(--moon)}
+.kat-i{--c:var(--ember)} .oath-i{--c:var(--moon)} .cat-i{--c:#f2c14e}
+.info h3.logo-title{margin:16px 0 22px;line-height:0}
+.info h3.logo-title img{width:min(420px,100%);height:auto;margin:0 auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
 .info .caps{color:var(--c)}
 .info h3{font-family:var(--display);font-weight:900;font-size:clamp(40px,4.6vw,58px);letter-spacing:.08em;text-transform:uppercase;line-height:1;margin:10px 0 18px}
 .info p{color:var(--ash);font-size:16px;max-width:420px;margin:0 auto}
 .traits{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:22px 0 30px}
 .traits span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--bone)}
+.row-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.makingof{display:grid;grid-template-columns:220px 1fr auto;gap:34px;align-items:center;margin-top:90px;padding:26px 34px;text-decoration:none;color:inherit;background:#0b0a0c;box-shadow:0 20px 40px -14px rgba(42,30,21,.6),0 0 0 1px rgba(42,30,21,.5);transition:transform .25s}
+.makingof:hover{transform:translateY(-3px)}
+.makingof img{width:220px;height:auto;image-rendering:pixelated}
+.makingof .caps{color:var(--glow);font-size:11px}
+.makingof h3{font-family:var(--display);font-size:28px;letter-spacing:.04em;color:var(--bone);margin:8px 0 6px}
+.makingof p{color:var(--ash);font-size:15px}
+.makingof .go{font-family:var(--display);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--bone);white-space:nowrap}
 .savenote{max-width:760px;margin:90px auto 0;display:flex;gap:16px;align-items:center;padding:18px 24px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ash);font-size:14px}
 .savenote svg{flex:none;width:28px;color:var(--glow)}
 .savenote b{color:var(--bone);font-weight:600}
@@ -212,6 +226,8 @@ section{position:relative}
 .chev{width:10px;height:10px;border-right:1.5px solid var(--glow);border-bottom:1.5px solid var(--glow);transform:rotate(45deg);align-self:center;transition:transform .25s;justify-self:end}
 .entry[open] .chev{transform:rotate(-135deg)}
 .entry-body{display:grid;grid-template-columns:1fr;gap:30px;padding:10px 40px 40px 332px;animation:rise .35s ease both}
+.entry-body .more a{font-family:var(--display);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--glow);text-decoration:none}
+.entry-body .more a:hover{color:#fff}
 .notes-group h4{font-family:var(--display);font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone);margin-bottom:14px}
 .notes-group ul{list-style:none;display:grid;gap:10px}
 .notes-group li{position:relative;padding-left:22px;color:#c4bdb1;font-size:17px;line-height:1.6}
@@ -253,9 +269,12 @@ footer p{color:var(--dim);font-size:13px}
   .log summary div{grid-column:1}
   .chev{grid-column:2;grid-row:1 / span 3}
   .entry-body{padding-left:0}
+  .makingof{grid-template-columns:1fr;text-align:center;justify-items:center;gap:16px}
   .tabs{left:28px;right:28px;bottom:40px}
   .tab{flex:1}
   .tab img{display:none}
+  .tab{padding:10px 8px;justify-content:center;text-align:center}
+  .tab span{font-size:10px;letter-spacing:.1em}
   .hero{align-items:flex-end;padding-bottom:120px}
   .hero .quote{font-size:18px;margin:16px 0 24px}
 }
@@ -281,6 +300,7 @@ footer p{color:var(--dim);font-size:13px}
 <header class="hero" id="top">
   <div class="slide kat on" data-i="0"><img src="img/katabasis.jpg" alt="A colossal black dragon with torn red wings looms over a lone knight in a burning ruin"></div>
   <div class="slide oath" data-i="1"><img src="img/oathless.jpg" alt="A forsaken knight stands with his longsword planted on a moonlit battlefield"></div>
+  <div class="slide cat" data-i="2"><img src="img/catacomb.png" alt="A hooded hero surrounded by a horde of ghouls, golems and skeletons in a dark graveyard"></div>
 
   <div class="wrap" style="width:100%">
     <div class="copy">
@@ -302,25 +322,35 @@ footer p{color:var(--dim);font-size:13px}
           <a class="btn btn-ghost" href="#oathless">Explore</a>
         </div>
       </div>
+      <div class="copy-set cat-c" data-i="2">
+        <div class="eyebrow caps">WIP · Free in your browser</div>
+        <h1>Catacomb Raider</h1>
+        <p class="quote">The endless graveyard wakes every night. Steer through the horde, dash out of danger, and see how many waves you can last.</p>
+        <div class="actions">
+          <a class="btn btn-red" href="https://mellow-martin.github.io/Catacomb-Raider/" target="_blank" rel="noopener">▶ Play Now</a>
+          <a class="btn btn-ghost" href="#catacomb">Explore</a>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Featured game">
     <button class="tab on" data-i="0" role="tab" aria-selected="true"><img src="img/katabasis.jpg" alt=""><span>Katabasis</span><i class="bar"></i></button>
     <button class="tab" data-i="1" role="tab" aria-selected="false"><img src="img/oathless.jpg" alt=""><span>Oathless</span><i class="bar"></i></button>
+    <button class="tab" data-i="2" role="tab" aria-selected="false"><img src="img/catacomb.png" alt=""><span>Catacomb Raider</span><i class="bar"></i></button>
   </div>
   <div class="glowbar"></div>
 </header>
 
 <div class="ticker" aria-hidden="true"><div class="track">
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
+  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
 </div></div>
 
 <section class="games" id="games">
@@ -345,7 +375,10 @@ footer p{color:var(--dim);font-size:13px}
         <h3>Katabasis</h3>
         <p>Climb back up the mountain you fell from, region by region. Pick your fights, decide when to press on or pull back, and earn your rematch with the dragon at the top.</p>
         <div class="traits"><span>Turn-based</span><span>Point-and-click</span><span>Level-up</span><span>Browser</span></div>
-        <a class="btn btn-red" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
+        <div class="row-actions">
+          <a class="btn btn-red" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
+          <a class="btn btn-ghost" href="making-katabasis/">How it was made</a>
+        </div>
       </div>
     </div>
 
@@ -363,6 +396,21 @@ footer p{color:var(--dim);font-size:13px}
         <p>A forsaken knight in the land of Morrowmere. Fight across a grim map, hunt and gather, and craft better steel. Gear is forged, not bought.</p>
         <div class="traits"><span>Turn-based</span><span>Point-and-click</span><span>Crafting</span><span>Gathering</span></div>
         <a class="btn btn-red" href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
+      </div>
+    </div>
+
+    <div class="realm" id="catacomb">
+      <a class="frame" href="https://mellow-martin.github.io/Catacomb-Raider/" target="_blank" rel="noopener" aria-label="Play Catacomb Raider">
+        <img class="pixel" src="img/catacomb.png" alt="Catacomb Raider gameplay: a hooded hero holding off a horde in a dark graveyard">
+        <span class="play-hint"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
+        <span class="status caps"><i class="dot amber"></i>WIP</span>
+      </a>
+      <div class="info cat-i">
+        <span class="caps">Survivors-like · PC + Mobile</span>
+        <h3 class="logo-title"><img src="img/logo-catacomb.png" alt="Catacomb Raider"></h3>
+        <p>An endless-wave survivors-like set in a cursed graveyard. Steer with your cursor or finger, dash through the horde, and spend your gold on permanent upgrades between runs. Plays great on PC, and on mobile in portrait or landscape.</p>
+        <div class="traits"><span>Survivors-like</span><span>Endless waves</span><span>Roguelite</span><span>Browser</span></div>
+        <a class="btn btn-red" href="https://mellow-martin.github.io/Catacomb-Raider/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
       </div>
     </div>
 
@@ -447,6 +495,16 @@ footer p{color:var(--dim);font-size:13px}
         <figcaption><b>Cover art</b><span>Nano Banana 2.1</span></figcaption>
       </figure>
     </div>
+
+    <a class="makingof" href="making-katabasis/">
+      <img src="making-katabasis/img/logo.png" alt="Katabasis">
+      <div>
+        <span class="caps">Full breakdown</span>
+        <h3>How Katabasis was made</h3>
+        <p>Eleven days, one HTML file and 172 builds: the story, the art pipeline, the tuning bot and the music, chapter by chapter.</p>
+      </div>
+      <span class="go">Read it →</span>
+    </a>
   </div>
 </section>
 
@@ -463,7 +521,7 @@ footer p{color:var(--dim);font-size:13px}
       </details>
       <details class="entry">
         <summary><time>2026</time><span class="g">Katabasis</span><div><h3>From concept to Early Access</h3><p>Concept, story, core systems and the art pipeline.</p></div><span class="chev" aria-hidden="true"></span></summary>
-        <div class="entry-body"><div class="notes-group"><h4>Concept</h4><ul><li>Dark-fantasy, turn-based, point-and-click RPG for mobile, built in HTML</li><li>Internal codename: Emberfall. Launch title: Katabasis</li></ul></div><div class="notes-group"><h4>Story</h4><ul><li>In the intro, the player falls from the mountain</li><li>The goal is to climb back up and defeat the dragon at the summit</li><li>The fall is the starting point, and nothing waits at the bottom</li></ul></div><div class="notes-group"><h4>Core systems</h4><ul><li>Region-based battle loop: pick a map region, fight, then fight on or leave</li></ul></div><div class="notes-group"><h4>Art and tools</h4><ul><li>Game art generated with Higgsfield (Nano Banana 2.1)</li></ul></div></div>
+        <div class="entry-body"><div class="notes-group"><h4>Concept</h4><ul><li>Dark-fantasy, turn-based, point-and-click RPG for mobile, built in HTML</li><li>Internal codename: Emberfall. Launch title: Katabasis</li></ul></div><div class="notes-group"><h4>Story</h4><ul><li>In the intro, the player falls from the mountain</li><li>The goal is to climb back up and defeat the dragon at the summit</li><li>The fall is the starting point, and nothing waits at the bottom</li></ul></div><div class="notes-group"><h4>Core systems</h4><ul><li>Region-based battle loop: pick a map region, fight, then fight on or leave</li></ul></div><div class="notes-group"><h4>Art and tools</h4><ul><li>Game art generated with Higgsfield (Nano Banana 2.1)</li></ul></div><p class="more"><a href="making-katabasis/">Read the full making-of →</a></p></div>
       </details>
     </div>
   </div>
@@ -475,6 +533,7 @@ footer p{color:var(--dim);font-size:13px}
   <div class="links">
     <a href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">Katabasis</a>
     <a href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener">Oathless</a>
+    <a href="https://mellow-martin.github.io/Catacomb-Raider/" target="_blank" rel="noopener">Catacomb Raider</a>
     <a href="https://martinrodriguezdesign.com/" target="_blank" rel="noopener">Portfolio</a>
     <a href="privacy.html">Privacy</a>
   </div>
@@ -537,6 +596,38 @@ footer p{color:var(--dim);font-size:13px}
       if(reduce)return;
       new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&!raf){last=0;raf=requestAnimationFrame(loop)}}).observe(cv);
     });
+  })();
+
+  (function(){
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var hero=document.querySelector('.hero'),slides=hero.querySelectorAll('.slide'),copy=hero.querySelector('.copy'),
+        frames=[].slice.call(document.querySelectorAll('.frame')).map(function(f){return{f:f,img:f.querySelector('img')}}),
+        fine=window.matchMedia&&matchMedia('(pointer:fine)').matches,
+        tx=0,ty=0,cx=0,cy=0,raf=null;
+    function frame(){
+      raf=null;
+      var y=window.scrollY,h=hero.offsetHeight,vh=window.innerHeight;
+      cx+=(tx-cx)*.08; cy+=(ty-cy)*.08;
+      if(y<h){
+        var tr='translate3d('+cx.toFixed(2)+'px,'+(y*.35+cy).toFixed(2)+'px,0)';
+        for(var i=0;i<slides.length;i++)slides[i].style.transform=tr;
+        copy.style.transform='translate3d(0,'+(y*.18).toFixed(1)+'px,0)';
+        copy.style.opacity=Math.max(0,1-y/(h*.7)).toFixed(3);
+      }
+      for(var j=0;j<frames.length;j++){
+        var r=frames[j].f.getBoundingClientRect();
+        if(r.bottom<0||r.top>vh)continue;
+        var p=(r.top+r.height/2-vh/2)/vh;
+        frames[j].img.style.setProperty('--py',(p*-46).toFixed(1)+'px');
+      }
+      if(Math.abs(tx-cx)>.05||Math.abs(ty-cy)>.05)req();
+    }
+    function req(){if(!raf)raf=requestAnimationFrame(frame)}
+    window.addEventListener('scroll',req,{passive:true});
+    window.addEventListener('resize',req);
+    if(fine)hero.addEventListener('pointermove',function(e){tx=(e.clientX/window.innerWidth-.5)*-22;ty=(e.clientY/window.innerHeight-.5)*-14;req()});
+    if(fine)hero.addEventListener('pointerleave',function(){tx=0;ty=0;req()});
+    req();
   })();
   var nav=document.getElementById('nav');
   function onScroll(){nav.classList.toggle('solid',window.scrollY>40)}
