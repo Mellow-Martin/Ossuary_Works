@@ -3,636 +3,468 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ossuary Works — Free Dark Fantasy Browser RPGs</title>
-<meta name="description" content="Play Katabasis and Oathless — free dark fantasy turn-based RPGs in your browser. Built with Claude and Higgsfield.">
+<title>Ossuary Works hero and vault</title>
+<meta name="claude:search" content="Hero banner and game catalog for Ossuary Works, a dark fantasy browser game portal. A full-bleed key-art slider presents Katabasis, Oathless and Catacomb Raider, and below it a 3D VHS-shelf catalog lets visitors scroll tape spines and pull one out to see its box art. Dark stone, bone and ember palette with Cinzel lettering, styled like a video-rental shelf.">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{
-  --void:#07070a; --crypt:#0e0d10; --line:rgba(255,255,255,.08);
-  --bone:#ece4d4; --ash:#a39c90; --dim:#6d675f;
-  --blood:#b3121f; --glow:#ff2b3c; --ember:#ff6a1a; --moon:#c9d6ea;
-  --parch:#d4b184; --parch-d:#bfae8c; --ink:#1a110a; --ink-soft:#2b1d12;
-  --display:'Cinzel',serif; --deco:'Cinzel Decorative',serif; --serif:'Cormorant Garamond',serif; --ui:'Inter',system-ui,sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--void);color:var(--bone);font-family:var(--ui);line-height:1.6;overflow-x:hidden}
-a{color:inherit}
-img{display:block;max-width:100%}
-.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
-.caps{font-family:var(--display);text-transform:uppercase;letter-spacing:.28em;font-size:12px;font-weight:600}
-.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;padding:15px 30px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border-radius:999px;transition:all .2s ease;cursor:pointer}
-.btn-red{background:var(--blood);color:#fff;box-shadow:0 0 0 1px rgba(255,43,60,.5),0 10px 40px -8px rgba(255,43,60,.6)}
-.btn-red:hover{background:var(--glow);box-shadow:0 0 0 1px var(--glow),0 12px 50px -6px rgba(255,43,60,.85);transform:translateY(-2px)}
-.btn-ghost{border:1px solid rgba(236,228,212,.45);color:var(--bone)}
-.btn-ghost:hover{background:var(--bone);color:var(--void)}
-.key{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:1px solid currentColor;border-radius:50%;font-family:var(--ui);font-size:10px;letter-spacing:0;opacity:.75}
-
-/* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:60;transition:background .3s,backdrop-filter .3s}
-nav.solid{background:rgba(7,7,10,.85);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:84px}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
-.logo .wm{height:60px;width:auto;transition:opacity .2s}
-.logo:hover .wm{opacity:.85}
-nav ul{display:flex;gap:34px;list-style:none;align-items:center}
-nav ul a{text-decoration:none;font-family:var(--display);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--ash);padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
-nav ul a:hover,nav ul a.on{color:var(--bone);border-color:var(--glow)}
-nav .btn{padding:10px 22px;font-size:12px}
-
-/* HERO */
-.hero{position:relative;height:100vh;min-height:640px;max-height:980px;overflow:hidden;display:flex;align-items:center}
-.slide{position:absolute;inset:-28px;opacity:0;transition:opacity 1.2s ease;will-change:transform}
-.slide.on{opacity:1}
-.slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 9s ease-out}
-.slide.on img{transform:scale(1)}
-.slide.kat img{object-position:62% 40%}
-.slide.oath img{object-position:72% 40%}
-.slide.cat img{object-position:60% 50%;image-rendering:pixelated;transform-origin:62% 88%;transform:translateX(14%) scale(1.32)}
-.slide.cat.on img{transform:translateX(14%) scale(1.26)}
-.frame img.pixel{image-rendering:pixelated}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,rgba(7,7,10,.92) 0%,rgba(7,7,10,.65) 34%,rgba(7,7,10,.1) 62%,transparent 100%),
-             linear-gradient(0deg,var(--void) 0%,rgba(7,7,10,.2) 30%,transparent 50%),
-             linear-gradient(180deg,rgba(7,7,10,.7) 0%,transparent 18%)}
-.hero .copy{position:relative;z-index:3;max-width:640px}
-.copy-set{display:none}
-.copy-set.on{display:block;animation:rise .9s ease both}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.eyebrow{display:flex;align-items:center;gap:14px;color:var(--glow);margin-bottom:22px}
-.eyebrow::before{content:"";width:34px;height:1px;background:currentColor}
-.oath-c .eyebrow{color:var(--moon)}
-.cat-c .eyebrow{color:#f2c14e}
-.hero h1{display:inline-block;padding-right:.1em;font-family:var(--display);font-weight:900;font-size:clamp(44px,6.6vw,96px);line-height:.95;letter-spacing:.06em;text-transform:uppercase;
-  background:linear-gradient(180deg,#fff 30%,#bfb6a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.7))}
-.hero .quote{margin:24px 0 34px;font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.5;color:#d7cfc2;max-width:470px}
-.hero .actions{display:flex;gap:14px;flex-wrap:wrap}
-.tabs{position:absolute;z-index:4;right:28px;bottom:64px;display:flex;gap:10px}
-.tab{background:rgba(7,7,10,.55);backdrop-filter:blur(6px);border:1px solid var(--line);color:var(--ash);padding:12px 18px 12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;font:inherit;transition:all .25s}
-.tab img{width:64px;height:38px;object-fit:cover;opacity:.6;transition:opacity .25s}
-.tab span{font-family:var(--display);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
-.tab .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--glow);width:0}
-.tab{position:relative}
-.tab.on{color:var(--bone);border-color:rgba(255,43,60,.5)}
-.tab.on img{opacity:1}
-.tab.on .bar{animation:fill 8s linear forwards}
-@keyframes fill{to{width:100%}}
-.glowbar{position:absolute;z-index:3;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,70%);height:3px;border-radius:3px;
-  background:linear-gradient(90deg,transparent,var(--glow),#fff,var(--glow),transparent);box-shadow:0 0 30px 6px rgba(255,43,60,.55),0 0 90px 20px rgba(255,43,60,.25)}
-
-/* TICKER */
-.ticker{position:relative;z-index:5;background:linear-gradient(90deg,#16070a,#2a0a10,#16070a);border-block:1px solid rgba(255,43,60,.25);overflow:hidden;white-space:nowrap}
-.ticker .track{display:flex;width:max-content;padding:14px 0;animation:tick 160s linear infinite;will-change:transform}
-.ticker .track > span{flex:none}
-.ticker span{font-family:var(--display);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#d9a3a8;margin:0 28px}
-.ticker i{font-style:normal;color:var(--glow)}
-@keyframes tick{to{transform:translateX(-50%)}}
-
-/* SECTION HEADS */
-section{position:relative}
-.head{text-align:center;margin-bottom:64px}
-.head .caps{color:var(--glow)}
-.head h2{font-family:var(--display);font-weight:700;font-size:clamp(38px,5.5vw,64px);letter-spacing:.06em;text-transform:uppercase;margin-top:12px;line-height:1.05}
-.head p{color:var(--ash);margin-top:14px;font-family:var(--serif);font-size:20px;font-style:italic}
-.divider{display:block;width:min(360px,72%);height:auto;margin:22px auto 0;opacity:.9}
-.flourish{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;color:var(--blood)}
-.flourish::before,.flourish::after{content:"";height:1px;width:80px;background:linear-gradient(90deg,transparent,currentColor)}
-.flourish::after{transform:scaleX(-1)}
-
-/* GAMES — alternating realm rows */
-.games{padding:120px 0 100px;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(179,18,31,.18),transparent 70%)}
-.realm{display:grid;grid-template-columns:1.35fr 1fr;gap:64px;align-items:center;margin-bottom:110px}
-.realm:last-of-type{margin-bottom:0}
-.realm.flip{grid-template-columns:1fr 1.35fr}
-.realm.flip .frame{order:2}
-.frame{position:relative;overflow:hidden;display:block;text-decoration:none;aspect-ratio:16/10;clip-path:polygon(1.5% 2%,12% 0,30% 1.6%,52% .3%,74% 1.8%,98.5% 0,100% 20%,98.8% 48%,100% 78%,98.6% 100%,70% 98.4%,44% 100%,20% 98.2%,0 100%,1.2% 70%,0 40%)}
-.frame img{width:100%;height:100%;object-fit:cover;--py:0px;--s:1.12;transform:translate3d(0,var(--py),0) scale(var(--s));transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s;will-change:transform}
-.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,7,10,.55),transparent 40%);transition:opacity .4s}
-.frame:hover img{--s:1.17;filter:saturate(1.15)}
-.frame .play-hint{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:all .35s;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:rgba(7,7,10,.6);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(4px)}
-.frame:hover .play-hint{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.frame .play-hint svg{width:26px;margin-left:5px;fill:#fff}
-.frame .status{position:absolute;z-index:2;left:22px;bottom:18px;color:var(--bone);display:flex;align-items:center;gap:10px}
-.dot{width:8px;height:8px;border-radius:50%;background:#5dff8a;box-shadow:0 0 10px #5dff8a}
-.dot.amber{background:#ffb238;box-shadow:0 0 10px #ffb238}
-.info{text-align:center}
-.emblem{display:block;height:128px;width:auto;margin:0 auto 20px;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 35%,transparent))}
-.kat-i{--c:var(--ember)} .oath-i{--c:var(--moon)} .cat-i{--c:#f2c14e}
-.info h3.logo-title{margin:16px 0 22px;line-height:0}
-.info h3.logo-title img{width:min(420px,100%);height:auto;margin:0 auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
-.info .caps{color:var(--c)}
-.info h3{font-family:var(--display);font-weight:900;font-size:clamp(40px,4.6vw,58px);letter-spacing:.08em;text-transform:uppercase;line-height:1;margin:10px 0 18px}
-.info p{color:var(--ash);font-size:16px;max-width:420px;margin:0 auto}
-.traits{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:22px 0 30px}
-.traits span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--bone)}
-.row-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
-.makingof{display:grid;grid-template-columns:220px 1fr auto;gap:34px;align-items:center;margin-top:90px;padding:26px 34px;text-decoration:none;color:inherit;background:#0b0a0c;box-shadow:0 20px 40px -14px rgba(42,30,21,.6),0 0 0 1px rgba(42,30,21,.5);transition:transform .25s}
-.makingof:hover{transform:translateY(-3px)}
-.makingof img{width:220px;height:auto;image-rendering:pixelated}
-.makingof .caps{color:var(--glow);font-size:11px}
-.makingof h3{font-family:var(--display);font-size:28px;letter-spacing:.04em;color:var(--bone);margin:8px 0 6px}
-.makingof p{color:var(--ash);font-size:15px}
-.makingof .go{font-family:var(--display);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--bone);white-space:nowrap}
-.savenote{max-width:760px;margin:90px auto 0;display:flex;gap:16px;align-items:center;padding:18px 24px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ash);font-size:14px}
-.savenote svg{flex:none;width:28px;color:var(--glow)}
-.savenote b{color:var(--bone);font-weight:600}
-
-.motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.games>.wrap,.bestiary>.wrap{position:relative;z-index:1}
-/* BESTIARY spotlight */
-.bestiary{padding:120px 0;background:#050506;overflow:hidden}
-.beast::before{content:"";position:absolute;z-index:-1;left:50%;top:46%;width:760px;height:760px;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle,rgba(179,18,31,.45) 0%,rgba(179,18,31,.12) 40%,transparent 65%)}
-.beast::after{content:"";position:absolute;z-index:-1;left:50%;top:46%;width:520px;height:520px;transform:translate(-50%,-50%);border-radius:50%;
-  border:1px solid rgba(255,43,60,.25);box-shadow:0 0 0 30px rgba(255,43,60,.04),0 0 0 31px rgba(255,43,60,.15)}
-.spot{position:relative;z-index:2;display:grid;grid-template-columns:48px minmax(0,1fr) 440px minmax(0,1fr) 48px;grid-template-areas:"prev lore beast notes next";align-items:center;gap:28px}
-.spot .lore{grid-area:lore}.spot .beast{grid-area:beast}.spot .notes{grid-area:notes}.arrow-btn.prev{grid-area:prev}.arrow-btn.next{grid-area:next}
-.spot .lore .caps{color:var(--glow)}
-.spot h2{white-space:nowrap;font-family:var(--display);font-weight:600;font-size:clamp(36px,4vw,54px);line-height:1;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 22px}
-.spot .lore p{font-family:var(--serif);font-size:20px;line-height:1.5;color:#cfc6b8}
-.spot .lore .rule{display:block;width:120px;height:1px;background:linear-gradient(90deg,var(--glow),transparent);margin:26px 0}
-.beast{position:relative;z-index:0;text-align:center}
-.stage{position:relative;height:440px}
-.stage img{position:absolute;left:50%;bottom:0;max-height:100%;width:auto;max-width:none;image-rendering:pixelated;opacity:0;transform:translate(-50%,16px) scale(.96);transition:opacity .6s ease,transform .6s ease;filter:drop-shadow(0 30px 40px rgba(0,0,0,.8)) drop-shadow(0 0 40px rgba(255,43,60,.25))}
-.stage img.on{opacity:1;transform:translate(-50%,0) scale(1);animation:hover 6s ease-in-out infinite}
-.arrow-btn{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,228,212,.3);background:rgba(7,7,10,.5);color:var(--bone);font-size:26px;line-height:1;cursor:pointer;transition:all .2s;display:grid;place-items:center;padding-bottom:3px}
-.arrow-btn:hover{border-color:var(--glow);color:var(--glow)}
-@keyframes hover{50%{transform:translate(-50%,-12px)}}
-.beast .name{font-family:var(--display);font-size:26px;letter-spacing:.2em;text-transform:uppercase;margin-top:8px}
-.beast .count{display:block;margin-top:6px;color:var(--dim);font-size:11px}
-.stage img{pointer-events:none}
-.arrow-btn{position:relative;z-index:3}
-.notes{display:grid;gap:44px}
-.note{position:relative;padding-left:22px}
-.note::before{content:"";position:absolute;right:100%;top:10px;width:110px;height:1px;background:linear-gradient(270deg,var(--glow),transparent)}
-.note::after{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--glow)}
-.note h4{font-family:var(--display);font-size:15px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
-.note p{color:var(--ash);font-size:14px}
-.note p.stars{color:var(--glow);letter-spacing:.2em;font-size:16px}
-
-/* CHRONICLE — parchment */
-.chronicle{color:var(--ink);padding:130px 0 150px;margin:-40px 0;position:relative;z-index:3;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0,40 L0,14 L11,22 L20,19 L35,7 L52,7 L68,8 L77,16 L100,9 L112,21 L137,20 L152,29 L161,27 L174,9 L184,13 L207,10 L226,21 L240,19 L249,7 L261,22 L277,14 L295,17 L309,25 L329,12 L348,19 L371,24 L385,30 L395,16 L416,10 L433,7 L453,24 L472,27 L485,23 L504,20 L520,26 L545,17 L565,7 L586,22 L612,26 L625,15 L645,7 L661,10 L671,7 L693,9 L705,15 L729,8 L745,19 L769,26 L793,13 L808,15 L832,29 L843,10 L855,12 L872,20 L884,6 L900,15 L918,29 L939,18 L958,22 L967,28 L989,27 L1011,15 L1026,8 L1046,7 L1055,11 L1066,14 L1075,6 L1085,8 L1100,7 L1124,21 L1134,12 L1149,15 L1159,26 L1185,17 L1201,8 L1211,14 L1224,26 L1235,7 L1260,19 L1271,19 L1279,19 L1305,27 L1325,12 L1340,10 L1362,19 L1384,14 L1396,25 L1422,26 L1440,26 L1440,40 Z'/%3E%3C/svg%3E") top/100% 40px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cg transform='translate%280 40%29 scale%281 -1%29'%3E%3Cpath d='M0,40 L0,14 L11,22 L20,19 L35,7 L52,7 L68,8 L77,16 L100,9 L112,21 L137,20 L152,29 L161,27 L174,9 L184,13 L207,10 L226,21 L240,19 L249,7 L261,22 L277,14 L295,17 L309,25 L329,12 L348,19 L371,24 L385,30 L395,16 L416,10 L433,7 L453,24 L472,27 L485,23 L504,20 L520,26 L545,17 L565,7 L586,22 L612,26 L625,15 L645,7 L661,10 L671,7 L693,9 L705,15 L729,8 L745,19 L769,26 L793,13 L808,15 L832,29 L843,10 L855,12 L872,20 L884,6 L900,15 L918,29 L939,18 L958,22 L967,28 L989,27 L1011,15 L1026,8 L1046,7 L1055,11 L1066,14 L1075,6 L1085,8 L1100,7 L1124,21 L1134,12 L1149,15 L1159,26 L1185,17 L1201,8 L1211,14 L1224,26 L1235,7 L1260,19 L1271,19 L1279,19 L1305,27 L1325,12 L1340,10 L1362,19 L1384,14 L1396,25 L1422,26 L1440,26 L1440,40 Z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 40px no-repeat,linear-gradient(#000,#000) center/100% calc(100% - 78px) no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0,40 L0,14 L11,22 L20,19 L35,7 L52,7 L68,8 L77,16 L100,9 L112,21 L137,20 L152,29 L161,27 L174,9 L184,13 L207,10 L226,21 L240,19 L249,7 L261,22 L277,14 L295,17 L309,25 L329,12 L348,19 L371,24 L385,30 L395,16 L416,10 L433,7 L453,24 L472,27 L485,23 L504,20 L520,26 L545,17 L565,7 L586,22 L612,26 L625,15 L645,7 L661,10 L671,7 L693,9 L705,15 L729,8 L745,19 L769,26 L793,13 L808,15 L832,29 L843,10 L855,12 L872,20 L884,6 L900,15 L918,29 L939,18 L958,22 L967,28 L989,27 L1011,15 L1026,8 L1046,7 L1055,11 L1066,14 L1075,6 L1085,8 L1100,7 L1124,21 L1134,12 L1149,15 L1159,26 L1185,17 L1201,8 L1211,14 L1224,26 L1235,7 L1260,19 L1271,19 L1279,19 L1305,27 L1325,12 L1340,10 L1362,19 L1384,14 L1396,25 L1422,26 L1440,26 L1440,40 Z'/%3E%3C/svg%3E") top/100% 40px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cg transform='translate%280 40%29 scale%281 -1%29'%3E%3Cpath d='M0,40 L0,14 L11,22 L20,19 L35,7 L52,7 L68,8 L77,16 L100,9 L112,21 L137,20 L152,29 L161,27 L174,9 L184,13 L207,10 L226,21 L240,19 L249,7 L261,22 L277,14 L295,17 L309,25 L329,12 L348,19 L371,24 L385,30 L395,16 L416,10 L433,7 L453,24 L472,27 L485,23 L504,20 L520,26 L545,17 L565,7 L586,22 L612,26 L625,15 L645,7 L661,10 L671,7 L693,9 L705,15 L729,8 L745,19 L769,26 L793,13 L808,15 L832,29 L843,10 L855,12 L872,20 L884,6 L900,15 L918,29 L939,18 L958,22 L967,28 L989,27 L1011,15 L1026,8 L1046,7 L1055,11 L1066,14 L1075,6 L1085,8 L1100,7 L1124,21 L1134,12 L1149,15 L1159,26 L1185,17 L1201,8 L1211,14 L1224,26 L1235,7 L1260,19 L1271,19 L1279,19 L1305,27 L1325,12 L1340,10 L1362,19 L1384,14 L1396,25 L1422,26 L1440,26 L1440,40 Z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 40px no-repeat,linear-gradient(#000,#000) center/100% calc(100% - 78px) no-repeat;
-  filter:none;
-  background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(90,55,25,.28) 100%),url(img/parchment.jpg) center/cover,#d9b98c}
-.chronicle .head .caps{color:var(--blood)}
-.chronicle .head h2{color:var(--ink)}
-.chronicle .head p{color:var(--ink-soft);font-weight:600}
-.chronicle .flourish{color:var(--blood)}
-.intro{max-width:780px;margin:0 auto 70px;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.6;color:#20150c}
-.intro::first-letter{font-family:var(--deco);float:left;font-size:84px;line-height:.8;padding:8px 12px 0 0;color:var(--blood)}
-.intro b{color:var(--ink);font-weight:600}
-.forge{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:80px}
-.tool{position:relative;padding:30px 132px 30px 32px;border:1px solid rgba(42,30,21,.35);background:rgba(255,245,225,.25);box-shadow:inset 0 0 0 6px rgba(236,207,168,.35),inset 0 0 0 7px rgba(42,30,21,.25)}
-.tool .caps{color:var(--blood);font-size:11px}
-.tool h3{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:.06em;margin:6px 0 10px}
-.tool p{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink-soft);line-height:1.5}
-.tool .seal{position:absolute;right:14px;top:10px;width:108px;height:108px;mix-blend-mode:multiply;filter:brightness(1.25) contrast(1.08);transform:rotate(-8deg)}
-.tool:nth-child(2) .seal{transform:rotate(6deg)}
-.codex{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid rgba(42,30,21,.3)}
-.codex li{padding:32px 28px 36px;border-bottom:1px solid rgba(42,30,21,.3);border-right:1px solid rgba(42,30,21,.18)}
-.codex li:nth-child(3n){border-right:0}
-.codex .num{font-family:var(--deco);font-size:38px;color:var(--blood);line-height:1}
-.codex .who{display:inline-block;margin:14px 0 10px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;padding:4px 10px;border:1px solid currentColor;color:var(--ink-soft)}
-.codex .who.c{color:#8a3010} .codex .who.h{color:#2c4512} .codex .who.m{color:var(--blood)}
-.codex h4{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.04em;margin-bottom:8px}
-.codex p{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.5;color:var(--ink-soft)}
-.codex code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:rgba(42,30,21,.1);padding:1px 6px}
-.transform{margin-top:90px;display:grid;grid-template-columns:300px auto 1fr;gap:34px;align-items:center}
-.plate{background:#0b0a0c;padding:10px;box-shadow:0 20px 40px -14px rgba(42,30,21,.6),0 0 0 1px rgba(42,30,21,.5)}
-.plate .img{position:relative;overflow:hidden}
-.plate.sprite .img{aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,#3a0d12,#0b0a0c 70%)}
-.plate.sprite img{width:72%;image-rendering:pixelated}
-.plate.cover .img{aspect-ratio:16/9}
-.plate.cover img{width:100%;height:100%;object-fit:cover}
-.plate figcaption{padding:12px 6px 4px;color:var(--ash);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between}
-.plate figcaption b{color:var(--bone);font-weight:600}
-.arrow{text-align:center;color:var(--blood)}
-.arrow svg{width:80px}
-.arrow .caps{display:block;font-size:10px;margin-top:6px;color:var(--ink-soft)}
-
-/* DEVLOG */
-.devlog{padding:120px 0 110px}
-.log{max-width:880px;margin:0 auto;border-top:1px solid var(--line)}
-.log summary{display:grid;grid-template-columns:130px 150px 1fr 24px;gap:26px;padding:26px 0;align-items:baseline;cursor:pointer;list-style:none}
-.log summary::-webkit-details-marker{display:none}
-.log .entry{border-bottom:1px solid var(--line)}
-.log summary:hover h3{color:#fff}
-.log summary:focus-visible{outline:1px solid var(--glow);outline-offset:4px}
-.chev{width:10px;height:10px;border-right:1.5px solid var(--glow);border-bottom:1.5px solid var(--glow);transform:rotate(45deg);align-self:center;transition:transform .25s;justify-self:end}
-.entry[open] .chev{transform:rotate(-135deg)}
-.entry-body{display:grid;grid-template-columns:1fr;gap:30px;padding:10px 40px 40px 332px;animation:rise .35s ease both}
-.entry-body .more a{font-family:var(--display);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--glow);text-decoration:none}
-.entry-body .more a:hover{color:#fff}
-.notes-group h4{font-family:var(--display);font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone);margin-bottom:14px}
-.notes-group ul{list-style:none;display:grid;gap:10px}
-.notes-group li{position:relative;padding-left:22px;color:#c4bdb1;font-size:17px;line-height:1.6}
-.notes-group li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--glow)}
-.log time{color:var(--dim);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
-.log .g{font-family:var(--display);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--glow)}
-.log h3{font-family:var(--display);font-size:19px;letter-spacing:.04em}
-.log p{color:var(--ash);font-size:15px;margin-top:4px}
-
-/* FOOTER */
-footer{border-top:1px solid var(--line);padding:56px 0 40px;text-align:center;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(179,18,31,.14),transparent)}
-footer .crest{display:inline-block;margin-bottom:22px}
-footer .crest img{height:150px;width:auto;margin:0 auto;filter:drop-shadow(0 0 30px rgba(255,43,60,.18))}
-footer .foot-wm{height:64px;width:auto;margin:0 auto 26px;opacity:.9}
-footer .links{display:flex;justify-content:center;gap:30px;margin-bottom:22px}
-footer .links a{text-decoration:none;font-family:var(--display);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ash)}
-footer .links a:hover{color:var(--bone)}
-footer p{color:var(--dim);font-size:13px}
-
-@media (max-width:960px){
-  nav ul li:not(:last-child){display:none}
-  .realm,.realm.flip{grid-template-columns:1fr;gap:34px;margin-bottom:80px}
-  .realm.flip .frame{order:0}
-  .spot{grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"lore lore lore" "prev beast next" "notes notes notes";text-align:center;gap:20px 8px}
-  .spot .lore .rule{margin:22px auto}
-  .notes{grid-template-columns:1fr 1fr;gap:20px}
-  .stage{height:300px}
-  .stage img{max-width:100%;height:auto!important;max-height:100%}
-    .note{padding-left:0;padding-top:20px}
-  .note::before{display:none}
-  .note::after{left:50%;top:0;margin-left:-5px}
-  .forge,.codex{grid-template-columns:1fr}
-  .codex li{border-right:0}
-  .transform{grid-template-columns:1fr;justify-items:center}
-  .arrow svg{transform:rotate(90deg)}
-  .plate.sprite{width:260px}
-  .log summary{grid-template-columns:1fr 24px;gap:4px 12px}
-  .log summary time,.log summary .g{grid-column:1}
-  .log summary div{grid-column:1}
-  .chev{grid-column:2;grid-row:1 / span 3}
-  .entry-body{padding-left:0}
-  .makingof{grid-template-columns:1fr;text-align:center;justify-items:center;gap:16px}
-  .tabs{left:28px;right:28px;bottom:40px}
-  .tab{flex:1}
-  .tab img{display:none}
-  .tab{padding:10px 8px;justify-content:center;text-align:center}
-  .tab span{font-size:10px;letter-spacing:.1em}
-  .hero{align-items:flex-end;padding-bottom:120px}
-  .hero .quote{font-size:18px;margin:16px 0 24px}
-}
-@media (max-width:600px){.logo .wm{height:48px}.eyebrow{font-size:10px}.notes{grid-template-columns:1fr}.hero::after{background:linear-gradient(0deg,var(--void) 0%,rgba(7,7,10,.75) 45%,rgba(7,7,10,.35) 100%)}}
+/* Ossuary Works — stone ground, bone type, accent changes per game (ember / moonlight / grave-gold) */
+:root{color-scheme:dark;--bg:#0b0a0c;--stone:#151316;--bone:#ece4d4;--ash:#a39c90;--dim:#6d675f;--line:rgba(236,228,212,.12);--acc:#e8742a;
+  --display:'Cinzel',Georgia,serif;--serif:'Cormorant Garamond',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--bone);font:16px/1.55 var(--serif);overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 26px;font:700 13px var(--display);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border:1px solid var(--bone);cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.btn.solid{background:var(--bone);color:#141114}.btn.solid:hover{background:var(--acc);border-color:var(--acc);transform:translateY(-2px)}
+.btn.ghost{background:transparent;border-color:rgba(236,228,212,.4)}.btn.ghost:hover{border-color:var(--bone);background:rgba(236,228,212,.08)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<nav id="nav">
-  <div class="wrap">
-    <a href="#top" class="logo" aria-label="Ossuary Works home"><img src="img/logo-wordmark.svg" alt="Ossuary Works" class="wm"></a>
+<!-- ============ NAV ============ -->
+<style>
+nav{position:absolute;inset:0 0 auto;z-index:20;background:linear-gradient(180deg,rgba(11,10,12,.9),transparent)}
+nav .in{max-width:1320px;margin:0 auto;height:84px;padding:0 28px;display:flex;align-items:center;gap:40px}
+nav .wm{height:52px;width:auto}
+nav ul{display:flex;gap:30px;list-style:none;margin:0 auto 0 0;padding:0}
+nav ul a{font:500 12px var(--display);letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--ash);padding:8px 0;border-bottom:1px solid transparent}
+nav ul a:hover,nav ul a.on{color:var(--bone);border-color:var(--acc)}
+nav ul .soon{font:400 10px var(--mono);letter-spacing:.04em;color:var(--dim);margin-left:6px;text-transform:none}
+nav .btn{min-height:40px;padding:0 18px;font-size:11px;white-space:nowrap;gap:0}
+@media(max-width:860px){nav .long{display:none}nav ul{display:none}nav .in{justify-content:space-between}nav .wm{height:40px}}
+</style>
+<nav>
+  <div class="in">
+    <a href="#top" aria-label="Ossuary Works home"><img class="wm" src="img/logo-wordmark.svg" alt="Ossuary Works"></a>
     <ul>
-      <li><a href="#games">Games</a></li>
-      <li><a href="#bestiary">Bestiary</a></li>
-      <li><a href="#chronicle">How It's Made</a></li>
-      <li><a href="#devlog">Devlog</a></li>
-      <li><a class="btn btn-red" href="#games">Play Free</a></li>
+      <li><a href="#top" class="on">Home</a></li>
+      <li><a href="#vault">Games</a></li>
+      <li><a href="https://ossuaryworks.com/making-katabasis/">The making of</a></li>
+      <li><a href="#vault" aria-disabled="true">Patch notes<span class="soon">soon</span></a></li>
     </ul>
+    <a class="btn ghost" href="https://mellowmartin.itch.io/"><span class="long">Ossuary Works on&nbsp;</span>itch.io</a>
   </div>
 </nav>
 
-<header class="hero" id="top">
-  <div class="slide kat on" data-i="0"><img src="img/katabasis.jpg" alt="A colossal black dragon with torn red wings looms over a lone knight in a burning ruin"></div>
-  <div class="slide oath" data-i="1"><img src="img/oathless.jpg" alt="A forsaken knight stands with his longsword planted on a moonlit battlefield"></div>
-  <div class="slide cat" data-i="2"><img src="img/catacomb.png" alt="A hooded hero surrounded by a horde of ghouls, golems and skeletons in a dark graveyard"></div>
+<!-- ============ HERO ============ -->
+<style>
+.hero{position:relative;height:min(100svh,920px);min-height:620px;overflow:hidden;display:flex;align-items:center;isolation:isolate}
+.bgs{position:absolute;inset:0;z-index:-1}
+.bg{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+.bg.on{opacity:1}
+.bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 9s ease-out}
+.bg.on img{transform:scale(1)}
+.bg.kat img{object-position:78% 50%}
+.bg.oath img{object-position:60% 40%}
+.bg.cat img{image-rendering:pixelated;object-position:50% 60%}
+.bgs::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(11,10,12,.94) 0%,rgba(11,10,12,.7) 32%,rgba(11,10,12,.08) 64%,transparent),
+  linear-gradient(0deg,var(--bg) 0%,rgba(11,10,12,.3) 22%,transparent 45%)}
+.hero .copy{width:100%;max-width:1320px;margin:0 auto;padding:60px 28px 0 104px}
+.slide-copy{display:none;max-width:780px}
+.slide-copy.on{display:block;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.eyebrow{font:700 14px var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin:0 0 14px}
+.hero h1{font:900 clamp(40px,5.4vw,78px)/.98 var(--display);letter-spacing:.03em;text-transform:uppercase;margin:0;color:var(--bone);text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.hero p.blurb{font:italic 500 clamp(18px,1.6vw,21px)/1.5 var(--serif);color:#d8d0c2;margin:24px 0 10px;max-width:470px}
+.hero .meta{font:400 12px var(--mono);color:var(--ash);margin:0 0 32px;letter-spacing:.02em}
+.hero .actions{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.reel{display:inline-flex;align-items:center;gap:14px;background:none;border:0;padding:0;cursor:pointer;font:700 12px var(--display);letter-spacing:.18em;text-transform:uppercase;min-height:48px}
+.reel i{width:48px;height:48px;border:1px solid rgba(236,228,212,.55);border-radius:50%;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.reel:hover i{background:var(--acc);border-color:var(--acc)}
+.reel svg{width:14px;height:14px;margin-left:3px;fill:currentColor}
+.arrow{position:absolute;top:50%;z-index:5;width:52px;height:52px;margin-top:-26px;display:grid;place-items:center;background:rgba(11,10,12,.6);border:1px solid var(--line);cursor:pointer;transition:border-color .2s,background .2s}
+.arrow:hover{border-color:var(--acc);background:rgba(11,10,12,.9)}
+.arrow svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+.arrow.prev{left:24px}.arrow.next{right:24px}
+.ticks{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
+.ticks button{width:44px;height:24px;background:none;border:0;padding:0;cursor:pointer;position:relative}
+.ticks button::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:rgba(236,228,212,.22)}
+.ticks button::after{content:"";position:absolute;left:0;top:11px;height:2px;width:0;background:var(--acc)}
+.ticks button.on::after{animation:fill var(--dur,8s) linear forwards}
+.hero.paused .ticks button.on::after{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.scrollcue{position:absolute;right:28px;bottom:40px;z-index:5;font:400 11px var(--mono);color:var(--ash);text-decoration:none;display:flex;align-items:center;gap:10px}
+.scrollcue::after{content:"";width:1px;height:34px;background:linear-gradient(var(--acc),transparent)}
+@media(max-width:860px){
+  .hero{align-items:flex-end;padding-bottom:110px}
+  .hero .copy{padding:0 22px}
+  .bgs::after{background:linear-gradient(0deg,var(--bg) 0%,rgba(11,10,12,.85) 40%,rgba(11,10,12,.2) 75%,rgba(11,10,12,.6))}
+  .arrow{top:auto;bottom:30px;margin:0;width:44px;height:44px}
+  .arrow.prev{left:22px}.arrow.next{right:22px}
+  .ticks{bottom:40px}.scrollcue{display:none}
+  .bg.oath img{object-position:88% 40%}
+}
+</style>
+<header class="hero" id="top" aria-roledescription="carousel" aria-label="Featured games">
+  <div class="bgs">
+    <div class="bg kat on"><img src="img/hero-katabasis.jpg" alt=""></div>
+    <div class="bg oath"><img src="img/hero-oathless.jpg" alt=""></div>
+    <div class="bg cat"><img src="img/hero-catacomb.jpg" alt=""></div>
+  </div>
 
-  <div class="wrap" style="width:100%">
-    <div class="copy">
-      <div class="copy-set kat-c on" data-i="0">
-        <div class="eyebrow caps">Early Access · Free in your browser</div>
-        <h1>Katabasis</h1>
-        <p class="quote">You fall from the mountain and wake at its foot. Climb back up one fight at a time, and face the dragon waiting at the summit.</p>
-        <div class="actions">
-          <a class="btn btn-red" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">▶ Play Now</a>
-          <a class="btn btn-ghost" href="#katabasis">Explore</a>
-        </div>
+  <div class="copy" aria-live="polite">
+    <div class="slide-copy on" data-acc="#e8742a">
+      <p class="eyebrow">Katabasis</p>
+      <h1>Thrown from<br>the mountain</h1>
+      <p class="blurb">You climbed to kill the wyrm, and lost. You wake at the foot of the mountain with nothing but a lantern. The game is the climb back up.</p>
+      <p class="meta">Turn-based RPG · Browser &amp; mobile · Free</p>
+      <div class="actions">
+        <a class="btn solid" href="https://mellow-martin.github.io/Katabasis/">Play now</a>
+        <button class="reel" type="button" data-reel><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i>Watch the title reel</button>
       </div>
-      <div class="copy-set oath-c" data-i="1">
-        <div class="eyebrow caps">WIP · Free in your browser</div>
-        <h1>Oathless</h1>
-        <p class="quote">A knight with no oath left to keep. Hunt, gather and forge your steel across the grim land of Morrowmere.</p>
-        <div class="actions">
-          <a class="btn btn-red" href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener">▶ Play Now</a>
-          <a class="btn btn-ghost" href="#oathless">Explore</a>
-        </div>
+    </div>
+    <div class="slide-copy" data-acc="#b9c7dc">
+      <p class="eyebrow">Oathless</p>
+      <h1>A knight<br>without oath</h1>
+      <p class="blurb">Turn-based longsword combat across the ruined realm of Morrowmere. Gear is forged, never bought. Fight on, or leave the field.</p>
+      <p class="meta">Turn-based RPG · PC browser · Free</p>
+      <div class="actions">
+        <a class="btn solid" href="https://mellow-martin.github.io/Oathless/">Play now</a>
+        <button class="reel" type="button" data-vault="1"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i>Find it in the vault</button>
       </div>
-      <div class="copy-set cat-c" data-i="2">
-        <div class="eyebrow caps">WIP · Free in your browser</div>
-        <h1>Catacomb Raider</h1>
-        <p class="quote">The endless graveyard wakes every night. Steer through the horde, dash out of danger, and see how many waves you can last.</p>
-        <div class="actions">
-          <a class="btn btn-red" href="https://mellow-martin.github.io/Catacomb-Raider/" target="_blank" rel="noopener">▶ Play Now</a>
-          <a class="btn btn-ghost" href="#catacomb">Explore</a>
-        </div>
+    </div>
+    <div class="slide-copy" data-acc="#d9b56a">
+      <p class="eyebrow">Catacomb Raider</p>
+      <h1>Hold the<br>ossuary</h1>
+      <p class="blurb">The dead pour in and your weapons fire on their own. Your only job is where you stand. Endless waves, four bosses, and a Blood Moon past wave twenty.</p>
+      <p class="meta">Survivors-like · Desktop &amp; mobile · Free</p>
+      <div class="actions">
+        <a class="btn solid" href="https://mellow-martin.github.io/Catacomb-Raider/">Play now</a>
+        <button class="reel" type="button" data-vault="2"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i>Find it in the vault</button>
       </div>
     </div>
   </div>
 
-  <div class="tabs" role="tablist" aria-label="Featured game">
-    <button class="tab on" data-i="0" role="tab" aria-selected="true"><img src="img/katabasis.jpg" alt=""><span>Katabasis</span><i class="bar"></i></button>
-    <button class="tab" data-i="1" role="tab" aria-selected="false"><img src="img/oathless.jpg" alt=""><span>Oathless</span><i class="bar"></i></button>
-    <button class="tab" data-i="2" role="tab" aria-selected="false"><img src="img/catacomb.png" alt=""><span>Catacomb Raider</span><i class="bar"></i></button>
+  <button class="arrow prev" type="button" aria-label="Previous game"><svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg></button>
+  <button class="arrow next" type="button" aria-label="Next game"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg></button>
+  <div class="ticks" role="tablist">
+    <button class="on" type="button" role="tab" aria-label="Katabasis"></button>
+    <button type="button" role="tab" aria-label="Oathless"></button>
+    <button type="button" role="tab" aria-label="Catacomb Raider"></button>
   </div>
-  <div class="glowbar"></div>
+  <a class="scrollcue" href="#vault">The vault</a>
 </header>
 
-<div class="ticker" aria-hidden="true"><div class="track">
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-  <span>Katabasis <i>✦</i> Early Access</span><span>Oathless <i>✦</i> WIP</span><span>Catacomb Raider <i>✦</i> WIP</span><span>Free <i>✦</i> No Download</span><span>Built with Claude <i>✦</i> Higgsfield</span>
-</div></div>
+<!-- ============ THE VAULT (VHS shelf catalog) ============ -->
+<style>
+.vault{padding:40px 20px 120px;--f:260px;--d:58px;--h:462px;--m:44px}
+.case-frame{max-width:1240px;margin:0 auto;position:relative}
+.case-frame::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 50% 60% at 50% 55%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%);transition:background .6s}
+.vhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:22px 26px 0}
+.vhead h2{font:700 13px var(--display);letter-spacing:.2em;text-transform:uppercase;margin:0;color:var(--bone)}
+.vhead img{height:46px;width:auto}
+.vhead .count{justify-self:end;font:400 12px var(--mono);color:var(--ash)}
+.filters{display:flex;justify-content:center;flex-wrap:wrap;margin:26px auto 0;padding:0 16px}
+.filters button{background:transparent;border:1px solid var(--line);margin-left:-1px;padding:0 14px;height:34px;font:400 12px var(--mono);color:var(--ash);cursor:pointer}
+.filters button:hover{color:var(--bone)}
+.filters button.on{background:var(--bone);color:#141114;border-color:var(--bone);position:relative;z-index:1}
 
-<section class="games" id="games">
-  <canvas class="motes" data-tone="ember" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="head">
-      <span class="caps">Choose your path</span>
-      <h2>The Games</h2>
-      <img class="divider" src="img/divider.png" alt="" aria-hidden="true">
+.shelf{position:relative;height:calc(var(--h) + 70px);margin-top:28px;perspective:2400px;perspective-origin:50% 40%;overflow:hidden;touch-action:pan-y;cursor:grab}
+.shelf:active{cursor:grabbing}
+.shelf::after{content:"";position:absolute;left:0;right:0;bottom:22px;height:10px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+.track{position:absolute;left:0;top:18px;display:flex;align-items:flex-end;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+.tape{flex:none;position:relative;width:var(--d);height:var(--h);margin:0 3px;padding:0;background:none;border:0;cursor:pointer;transform-style:preserve-3d;transition:width .75s cubic-bezier(.2,.8,.2,1),margin .75s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.tape.on{width:var(--f);margin:0 var(--m)}
+.tape.gone{width:0;margin:0;opacity:0;pointer-events:none}
+.box{position:absolute;left:50%;top:0;width:var(--f);height:var(--h);margin-left:calc(var(--f) / -2);transform-style:preserve-3d;
+  transform:translate3d(0,0,calc(var(--d) / 2 - var(--f) / 2)) rotateY(90deg);transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+.tape:not(.on):hover .box,.tape:not(.on):focus-visible .box{transform:translate3d(0,-16px,calc(var(--d) / 2 - var(--f) / 2)) rotateY(90deg)}
+.tape.on .box{transform:translate3d(0,0,0) rotateY(-9deg)}
+.face{position:absolute;top:0;height:100%;backface-visibility:hidden;overflow:hidden}
+.front{left:0;width:100%;transform:translateZ(calc(var(--d) / 2));background:#111 center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.spine,.side{left:calc(50% - var(--d) / 2);width:var(--d)}
+.spine{transform:rotateY(-90deg) translateZ(calc(var(--f) / 2))}
+.side{transform:rotateY(90deg) translateZ(calc(var(--f) / 2));background:linear-gradient(90deg,#0a0a0b,#1c1a1d 60%,#0a0a0b)}
+.cass{position:absolute;top:10px;bottom:10px;left:14%;right:-12%;transform:translateZ(calc(var(--d) / -2 + 4px));background:linear-gradient(90deg,#0d0c0e,#1d1b1f);border:1px solid #2a272c;opacity:0;transition:opacity .4s .3s,right .6s .3s}
+.cass::after{content:"";position:absolute;right:12px;top:30%;width:14px;height:40%;background:var(--acc);opacity:.85}
+.tape.on .cass{opacity:1;right:-9%}
+
+/* wear: scuffed plastic + paper grain over every face */
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),
+  linear-gradient(100deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(0,0,0,.4))}
+
+/* spine content */
+.spine{display:flex;flex-direction:column;align-items:center;padding:10px 0 12px;background:#141214 center/auto 100% no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.spine::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,11,.55),rgba(10,9,11,.25) 30%,rgba(10,9,11,.35) 70%,rgba(10,9,11,.85))}
+.spine>*{position:relative}
+.spine .crest{width:28px;height:auto}
+.spine .band{width:100%;height:4px;background:var(--c);margin:10px 0}
+.spine .name{flex:1;position:relative;width:100%;display:grid;place-items:center}
+.spine .name img{position:absolute;left:50%;top:50%;height:calc(var(--d) * var(--lh,.6));width:auto;max-width:none;transform:translate(-50%,-50%) rotate(90deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+.spine .name span{writing-mode:vertical-rl;font:900 22px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--bone);text-shadow:0 2px 6px #000}
+.spine .code{font:500 9px var(--mono);color:var(--bone);writing-mode:vertical-rl;opacity:.75;margin-bottom:8px}
+.spine .bars{width:26px;height:16px;background:repeating-linear-gradient(90deg,var(--bone) 0 1px,transparent 1px 3px,var(--bone) 3px 5px,transparent 5px 6px);opacity:.7}
+
+/* front content */
+.front .top{position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#0d0c0e;font:500 9px var(--mono);letter-spacing:.08em;color:var(--bone);text-transform:uppercase;z-index:2}
+.front .top b{color:var(--c);font-weight:500}
+.front video,.front>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.front .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 32%,transparent 58%,rgba(0,0,0,.88))}
+.front .logo{position:absolute;left:50%;transform:translateX(-50%);width:84%;top:40px;z-index:2;filter:drop-shadow(0 4px 10px rgba(0,0,0,.8))}
+.front .wordtitle{position:absolute;left:0;right:0;top:44px;z-index:2;text-align:center;font:900 34px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 3px 16px #000}
+.front .foot{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.front .foot p{margin:0;font:italic 500 15px/1.2 var(--serif);color:#e8dfcf;max-width:70%}
+.front .foot img{width:26px;height:auto;opacity:.9}
+.front .sticker{position:absolute;right:10px;top:29%;z-index:3;width:58px;height:58px;border-radius:50%;background:var(--c);color:#141114;display:grid;place-items:center;text-align:center;font:700 9px/1.15 var(--display);letter-spacing:.06em;text-transform:uppercase;transform:rotate(12deg);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.front .sprite{position:absolute;left:46%;bottom:70px;width:80%;transform:translateX(-50%);image-rendering:pixelated;z-index:1;filter:drop-shadow(0 10px 20px rgba(0,0,0,.8))}
+.front.sealed{background:radial-gradient(ellipse at 50% 40%,#232026,#0b0a0c 75%)}
+.front.sealed .crestbig{position:absolute;left:50%;top:50%;width:42%;transform:translate(-50%,-55%);opacity:.32}
+.front.sealed .seal{position:absolute;left:0;right:0;bottom:48px;text-align:center;font:700 15px var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--ash)}
+
+/* caption under the shelf */
+.caption{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:12px;max-width:760px;margin:0 auto;padding:6px 20px 40px;text-align:center}
+.caption .nav{width:52px;height:52px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);cursor:pointer}
+.caption .nav:hover{border-color:var(--acc)}
+.caption .nav svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+.caption h3{font:700 clamp(28px,3.4vw,40px)/1.05 var(--display);letter-spacing:.06em;margin:0}
+.caption .sub{font:500 12px var(--mono);color:var(--acc);margin:10px 0 4px;transition:color .4s}
+.caption .yr{font:400 12px var(--mono);color:var(--ash);margin:0}
+.caption .go{margin-top:18px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.caption .go .btn{min-height:44px;padding:0 20px;font-size:12px}
+.caption .go .btn[hidden]{display:none}
+.hint{position:absolute;left:26px;bottom:18px;font:400 11px var(--mono);color:var(--dim);margin:0}
+@media(max-width:700px){
+  .vault{--f:196px;--d:44px;--h:348px;--m:26px;padding-inline:0}
+  .vhead{grid-template-columns:1fr auto;padding:18px 18px 0}.vhead h2{display:none}.vhead img{justify-self:start;height:38px}
+  .spine .name span{font-size:17px}.front .top{font-size:7px;padding:0 7px;letter-spacing:.04em}.front .wordtitle{font-size:26px}
+  .caption{grid-template-columns:44px 1fr 44px;padding-inline:14px}.caption .nav{width:44px;height:44px}
+  .hint{display:none}
+}
+</style>
+<section class="vault" id="vault" aria-label="Game catalog">
+  <div class="case-frame">
+    <div class="vhead">
+      <h2>The vault</h2>
+      <img src="img/logo-crest.svg" alt="Ossuary Works crest">
+      <span class="count" id="count"></span>
     </div>
-
-    <div class="realm" id="katabasis">
-      <a class="frame" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener" aria-label="Play Katabasis">
-        <img src="img/katabasis.jpg" alt="Katabasis cover art: the dragon boss">
-        <span class="play-hint"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
-        <span class="status caps"><i class="dot"></i>Early Access</span>
-      </a>
-      <div class="info kat-i">
-        <img class="emblem" src="img/emblem-katabasis.png" alt="" aria-hidden="true">
-        
-        <span class="caps">Turn-based RPG · Best on Mobile</span>
-        <h3>Katabasis</h3>
-        <p>Climb back up the mountain you fell from, region by region. Pick your fights, decide when to press on or pull back, and earn your rematch with the dragon at the top.</p>
-        <div class="traits"><span>Turn-based</span><span>Point-and-click</span><span>Level-up</span><span>Browser</span></div>
-        <div class="row-actions">
-          <a class="btn btn-red" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
-          <a class="btn btn-ghost" href="making-katabasis/">How it was made</a>
-        </div>
-      </div>
+    <div class="filters" role="group" aria-label="Filter games" id="filters"></div>
+    <div class="shelf" id="shelf">
+      <div class="track" id="track"></div>
     </div>
-
-    <div class="realm flip" id="oathless">
-      <a class="frame" href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener" aria-label="Play Oathless">
-        <img src="img/oathless.jpg" alt="Oathless cover art: a forsaken knight under the moon">
-        <span class="play-hint"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
-        <span class="status caps"><i class="dot amber"></i>WIP</span>
-      </a>
-      <div class="info oath-i">
-        <img class="emblem" src="img/emblem-oathless.png" alt="" aria-hidden="true">
-        
-        <span class="caps">Turn-based RPG · Best on PC</span>
-        <h3>Oathless</h3>
-        <p>A forsaken knight in the land of Morrowmere. Fight across a grim map, hunt and gather, and craft better steel. Gear is forged, not bought.</p>
-        <div class="traits"><span>Turn-based</span><span>Point-and-click</span><span>Crafting</span><span>Gathering</span></div>
-        <a class="btn btn-red" href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
-      </div>
-    </div>
-
-    <div class="realm" id="catacomb">
-      <a class="frame" href="https://mellow-martin.github.io/Catacomb-Raider/" target="_blank" rel="noopener" aria-label="Play Catacomb Raider">
-        <img class="pixel" src="img/catacomb.png" alt="Catacomb Raider gameplay: a hooded hero holding off a horde in a dark graveyard">
-        <span class="play-hint"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
-        <span class="status caps"><i class="dot amber"></i>WIP</span>
-      </a>
-      <div class="info cat-i">
-        <span class="caps">Survivors-like · PC + Mobile</span>
-        <h3 class="logo-title"><img src="img/logo-catacomb.png" alt="Catacomb Raider"></h3>
-        <p>An endless-wave survivors-like set in a cursed graveyard. Steer with your cursor or finger, dash through the horde, and spend your gold on permanent upgrades between runs. Plays great on PC, and on mobile in portrait or landscape.</p>
-        <div class="traits"><span>Survivors-like</span><span>Endless waves</span><span>Roguelite</span><span>Browser</span></div>
-        <a class="btn btn-red" href="https://mellow-martin.github.io/Catacomb-Raider/" target="_blank" rel="noopener">▶ Play Now <span class="key">↵</span></a>
-      </div>
-    </div>
-
-    <div class="savenote">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="M12 8v5M12 16h.01"/></svg>
-      <div><b>Your progress saves in this browser.</b> Keep playing on the same browser and device. Clearing your cache, or playing in private/incognito mode, will wipe your save.</div>
-    </div>
-  </div>
-</section>
-
-<section class="bestiary" id="bestiary">
-  <canvas class="motes" data-tone="blood" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="spot">
-      <button class="arrow-btn prev" aria-label="Previous creature">‹</button>
-      <div class="lore" aria-live="polite">
-        <span class="caps">Bestiary · Katabasis</span>
-        <h2 id="bName">Boss Wyrm</h2>
-        <p id="bLore">Ash-black scales, wings torn to ribbons, and a furnace for a heart. It rules the summit, and every step of the climb leads back to it.</p>
-        <span class="rule"></span>
-        <a class="btn btn-ghost" href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">Face it ▶</a>
-      </div>
-      <div class="beast">
-        <div class="stage"><img class="on" data-i="0" src="img/boss-wyrm.png" alt="Pixel sprite of the Boss Wyrm" style="height:432px"><img class="" data-i="1" src="img/enemy_bog-slime_1.png" alt="Pixel sprite of the Bog Slime" style="height:192px"><img class="" data-i="2" src="img/enemy_mossling.png" alt="Pixel sprite of the Mossling" style="height:324px"><img class="" data-i="3" src="img/enemy_thornwolf_2.png" alt="Pixel sprite of the Thornwolf" style="height:240px"><img class="" data-i="4" src="img/enemy_wisp.png" alt="Pixel sprite of the Wisp" style="height:276px"><img class="" data-i="5" src="img/enemy_rattlebones.png" alt="Pixel sprite of the Rattlebones" style="height:336px"><img class="" data-i="6" src="img/enemy_ghoul.png" alt="Pixel sprite of the Ghoul" style="height:312px"><img class="" data-i="7" src="img/enemy_imp.png" alt="Pixel sprite of the Imp" style="height:306px"><img class="" data-i="8" src="img/enemy_golem.png" alt="Pixel sprite of the Golem" style="height:354px"><img class="" data-i="9" src="img/enemy_drake.png" alt="Pixel sprite of the Drake" style="height:324px"></div>
-        <div class="name" id="bName2">Boss Wyrm</div>
-        <div class="count caps" id="bCount">01 / 10</div>
-      </div>
-      <div class="notes">
-        <div class="note"><h4>Threat</h4><p class="stars" id="bThreat">★★★★★</p></div>
-        <div class="note"><h4>Class</h4><p id="bClass">Boss</p></div>
-      </div>
-      <button class="arrow-btn next" aria-label="Next creature">›</button>
-    </div>
-  </div>
-</section>
-
-<section class="chronicle" id="chronicle">
-  <div class="wrap">
-    <div class="head">
-      <span class="caps">The Chronicle</span>
-      <h2>How They're Made</h2>
-      <img class="divider" src="img/divider-ink.png" alt="" aria-hidden="true">
-    </div>
-
-    <p class="intro">These games started with a question: how far can I take an AI game with base subscriptions? <b>Claude</b> writes and debugs the code. <b>Higgsfield</b> generates the art. The art direction, the game design and the finishing touches are done manually.</p>
-
-    <div class="forge">
-      <div class="tool">
-        <img class="seal" src="img/seal-claude.jpg" alt="Wax seal marked C">
-        <span class="caps">Code &amp; Design</span>
-        <h3>Claude</h3>
-        <p>Game outlines, systems, HTML and JS builds, bug fixing, and every iteration in between.</p>
-      </div>
-      <div class="tool">
-        <img class="seal" src="img/seal-higgsfield.jpg" alt="Wax seal marked H">
-        <span class="caps">Art</span>
-        <h3>Higgsfield</h3>
-        <p>Characters, enemies and cover art generated with Nano Banana, then edited manually where the AI hallucinated.</p>
-      </div>
-    </div>
-
-    <ol class="codex">
-      <li><div class="num">I</div><span class="who c">Claude</span><h4>Outline the game</h4><p>Start with a feeling ("number go up feel good"), then lock the core loop: map region, fight, then fight on or leave.</p></li>
-      <li><div class="num">II</div><span class="who m">Manual</span><h4>Set the direction</h4><p>Gather references and set the palette and mood. For Oathless: dark navy and black, grim knights, no soft symbolism.</p></li>
-      <li><div class="num">III</div><span class="who h">Higgsfield</span><h4>Generate the art</h4><p>Characters, enemies and cover art are generated with Nano Banana. Every enemy in the bestiary came straight out of Higgsfield.</p></li>
-      <li><div class="num">IV</div><span class="who m">Manual</span><h4>Edit &amp; finish</h4><p>Anything the AI got wrong gets edited manually in Photoshop or Illustrator. The dragon boss needed the most work to fix hallucinated details.</p></li>
-      <li><div class="num">V</div><span class="who c">Claude</span><h4>Build &amp; iterate</h4><p>Claude builds it in plain HTML and JS. Every build gets playtested, and what doesn't work gets cut. Whole systems get scrapped and redone.</p></li>
-      <li><div class="num">VI</div><span class="who m">Ship</span><h4>Publish free</h4><p>Each game deploys to GitHub Pages and runs in any modern browser. No installs, no accounts.</p></li>
-    </ol>
-
-    <div class="transform">
-      <figure class="plate sprite">
-        <div class="img"><img src="img/boss-wyrm.png" alt="Original in-game dragon sprite"></div>
-        <figcaption><b>In-game sprite</b><span>The source</span></figcaption>
-      </figure>
-      <div class="arrow">
-        <svg viewBox="0 0 80 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h72M64 4l10 8-10 8"/></svg>
-        <span class="caps">Reference in<br>Higgsfield</span>
-      </div>
-      <figure class="plate cover">
-        <div class="img"><img src="img/katabasis.jpg" alt="Cover art generated from the dragon sprite"></div>
-        <figcaption><b>Cover art</b><span>Nano Banana 2.1</span></figcaption>
-      </figure>
-    </div>
-
-    <a class="makingof" href="making-katabasis/">
-      <img src="making-katabasis/img/logo.png" alt="Katabasis">
+    <div class="caption" aria-live="polite">
+      <button class="nav" type="button" id="cPrev" aria-label="Previous tape"><svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg></button>
       <div>
-        <span class="caps">Full breakdown</span>
-        <h3>How Katabasis was made</h3>
-        <p>Eleven days, one HTML file and 172 builds: the story, the art pipeline, the tuning bot and the music, chapter by chapter.</p>
+        <h3 id="cTitle"></h3>
+        <p class="sub" id="cSub"></p>
+        <p class="yr" id="cYr"></p>
+        <div class="go"><a class="btn solid" id="cPlay" href="#">Play now</a></div>
       </div>
-      <span class="go">Read it →</span>
-    </a>
+      <button class="nav" type="button" id="cNext" aria-label="Next tape"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg></button>
+    </div>
+    <p class="hint">Scroll, drag or use ← → to browse</p>
   </div>
 </section>
 
-<section class="devlog" id="devlog">
-  <div class="wrap">
-    <div class="head">
-      <h2>Devlog</h2>
-      <img class="divider" src="img/divider.png" alt="" aria-hidden="true">
-    </div>
-    <div class="log">
-      <details class="entry">
-        <summary><time>Nov 2026</time><span class="g">Oathless</span><div><h3>From concept to WIP build</h3><p>Concept, core systems, art direction and the recent desktop-first pivot.</p></div><span class="chev" aria-hidden="true"></span></summary>
-        <div class="entry-body"><div class="notes-group"><h4>Concept</h4><ul><li>New dark-fantasy, turn-based, point-and-click RPG, separate from Katabasis but in the same theme</li><li>Built around browser-RPG combat plus skill-based progression: turn-based fights, resource gathering, and steady character growth</li><li>Dropped the idle/incremental angle early on</li><li>Title: Oathless. World: Morrowmere</li></ul></div><div class="notes-group"><h4>Core systems</h4><ul><li>Menu-driven world navigation: a central hub where you click a destination to travel</li><li>Katabasis-style loop: pick a map region, fight, then fight on or leave</li><li>Gear upgrades come from crafting, not gold</li><li>Level cap of 99</li><li>Hunting replaced Fishing</li></ul></div><div class="notes-group"><h4>Character and art direction</h4><ul><li>Narrowed the game to a knight-only hero</li><li>Two playable characters: a male knight and a female knight</li><li>Colour motif is dark navy and black</li><li>Grim, original dark fantasy with no soft symbolism (no hearts)</li><li>Sprites are generated on a pure magenta background for clean cutouts, because grey backgrounds left spots and stripped the armor texture</li></ul></div><div class="notes-group"><h4>Recent pivot (Desktop-first)</h4><ul><li>Repositioned as mainly a Desktop game</li><li>Removed the tap/timing mechanic everywhere: crits, parries, gathering, plus the crit/parry cards</li><li>Removed the sidebar menu</li><li>Weapons narrowed to longswords only</li><li>Gathering was reworked (still to be tweaked, subject to change)</li></ul></div></div>
-      </details>
-      <details class="entry">
-        <summary><time>2026</time><span class="g">Katabasis</span><div><h3>From concept to Early Access</h3><p>Concept, story, core systems and the art pipeline.</p></div><span class="chev" aria-hidden="true"></span></summary>
-        <div class="entry-body"><div class="notes-group"><h4>Concept</h4><ul><li>Dark-fantasy, turn-based, point-and-click RPG for mobile, built in HTML</li><li>Internal codename: Emberfall. Launch title: Katabasis</li></ul></div><div class="notes-group"><h4>Story</h4><ul><li>In the intro, the player falls from the mountain</li><li>The goal is to climb back up and defeat the dragon at the summit</li><li>The fall is the starting point, and nothing waits at the bottom</li></ul></div><div class="notes-group"><h4>Core systems</h4><ul><li>Region-based battle loop: pick a map region, fight, then fight on or leave</li></ul></div><div class="notes-group"><h4>Art and tools</h4><ul><li>Game art generated with Higgsfield (Nano Banana 2.1)</li></ul></div><p class="more"><a href="making-katabasis/">Read the full making-of →</a></p></div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <a href="#top" class="crest" aria-label="Back to top"><img src="img/logo-crest.svg" alt="Ossuary Works crest"></a>
-  <img src="img/logo-wordmark.svg" alt="Ossuary Works" class="foot-wm">
-  <div class="links">
-    <a href="https://mellow-martin.github.io/Katabasis/" target="_blank" rel="noopener">Katabasis</a>
-    <a href="https://mellow-martin.github.io/Oathless/" target="_blank" rel="noopener">Oathless</a>
-    <a href="https://mellow-martin.github.io/Catacomb-Raider/" target="_blank" rel="noopener">Catacomb Raider</a>
-    <a href="https://martinrodriguezdesign.com/" target="_blank" rel="noopener">Portfolio</a>
-    <a href="privacy.html">Privacy</a>
-  </div>
-  <p>© 2026 Martin Rodriguez · Built with Claude + Higgsfield</p>
-</footer>
+<!-- ============ REEL DIALOG ============ -->
+<style>
+dialog{border:1px solid var(--line);background:#0b0a0c;padding:0;color:var(--bone);max-height:90svh}
+dialog::backdrop{background:rgba(5,4,6,.88)}
+dialog video{display:block;height:min(80svh,760px);width:auto;max-width:90vw}
+dialog .x{position:absolute;top:8px;right:8px;width:44px;height:44px;background:rgba(11,10,12,.7);border:1px solid var(--line);cursor:pointer;font:400 20px var(--mono)}
+</style>
+<dialog id="reel" aria-label="Katabasis title reel">
+  <video src="img/katabasis-reel.mp4" poster="img/front-katabasis.jpg" playsinline loop controls></video>
+  <button class="x" type="button" aria-label="Close">×</button>
+</dialog>
 
 <script>
-(function(){
-  var slides=document.querySelectorAll('.slide'),sets=document.querySelectorAll('.copy-set'),tabs=document.querySelectorAll('.tab');
-  var cur=0,timer;
-  function show(i){
-    cur=i;
-    [slides,sets,tabs].forEach(function(list){list.forEach(function(el){el.classList.toggle('on',+el.dataset.i===i)})});
-    tabs.forEach(function(t){t.setAttribute('aria-selected',+t.dataset.i===i)});
-    // restart progress bar
-    var bar=tabs[i].querySelector('.bar');bar.style.animation='none';bar.offsetWidth;bar.style.animation='';
-    clearTimeout(timer);timer=setTimeout(function(){show((cur+1)%slides.length)},8000);
-  }
-  tabs.forEach(function(t){t.addEventListener('click',function(){show(+t.dataset.i)})});
-  show(0);
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var beasts=[{"name": "Boss Wyrm", "threat": 5, "cls": "Boss", "lore": "Ash-black scales, wings torn to ribbons, and a furnace for a heart. It rules the summit, and every step of the climb leads back to it.", "forged": "Generated in Higgsfield, then edited manually to fix AI hallucinations."}, {"name": "Bog Slime", "threat": 1, "cls": "Common", "lore": "A creeping heap of swamp muck, still digesting whatever wandered in last.", "forged": "Generated in Higgsfield."}, {"name": "Mossling", "threat": 1, "cls": "Common", "lore": "Bark, root and moss knotted into something that hates trespassers.", "forged": "Generated in Higgsfield."}, {"name": "Thornwolf", "threat": 1, "cls": "Common", "lore": "Bristling with thorns, low to the ground and always hungry.", "forged": "Generated in Higgsfield."}, {"name": "Wisp", "threat": 2, "cls": "Common", "lore": "A cold, screaming light that drifts between the stones. Don’t follow it.", "forged": "Generated in Higgsfield."}, {"name": "Rattlebones", "threat": 2, "cls": "Common", "lore": "A long-dead soldier that never got the order to stand down.", "forged": "Generated in Higgsfield."}, {"name": "Ghoul", "threat": 2, "cls": "Common", "lore": "Hunched, starving and much faster than it looks.", "forged": "Generated in Higgsfield."}, {"name": "Imp", "threat": 3, "cls": "Elite", "lore": "Small, quick and armed with a trident it knows how to use.", "forged": "Generated in Higgsfield."}, {"name": "Golem", "threat": 4, "cls": "Elite", "lore": "Cracked stone held together by molten veins. Slow, until it isn’t.", "forged": "Generated in Higgsfield."}, {"name": "Drake", "threat": 4, "cls": "Elite", "lore": "A lesser cousin of the wyrm, with all of the temper.", "forged": "Generated in Higgsfield."}];
-  var bImgs=document.querySelectorAll('.stage img'),bThumbs=document.querySelectorAll('.thumb'),bi=0,bt;
-  var $=function(id){return document.getElementById(id)};
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function beast(i){
-    bi=(i+beasts.length)%beasts.length; var d=beasts[bi];
-    bImgs.forEach(function(el){el.classList.toggle('on',+el.dataset.i===bi)});
-    bThumbs.forEach(function(el){el.classList.toggle('on',+el.dataset.i===bi);el.setAttribute('aria-selected',+el.dataset.i===bi)});
-    var h=$('bName');h.textContent=d.name;h.style.fontSize='';var fs=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&fs>22){fs-=1;h.style.fontSize=fs+'px'}$('bName2').textContent=d.name;$('bLore').textContent=d.lore;
-    $('bThreat').textContent='★★★★★'.slice(0,d.threat)+'☆☆☆☆☆'.slice(0,5-d.threat);
-    $('bClass').textContent=d.cls;
-    $('bCount').textContent=String(bi+1).padStart(2,'0')+' / '+String(beasts.length).padStart(2,'0');
-    clearTimeout(bt); if(!reduce) bt=setTimeout(function(){beast(bi+1)},5000);
-  }
-  bThumbs.forEach(function(el){el.addEventListener('click',function(){beast(+el.dataset.i)})});
-  document.querySelector('.arrow-btn.prev').addEventListener('click',function(){beast(bi-1)});
-  document.querySelector('.arrow-btn.next').addEventListener('click',function(){beast(bi+1)});
-  var spot=document.querySelector('.bestiary');
-  spot.addEventListener('mouseenter',function(){clearTimeout(bt)});
-  spot.addEventListener('mouseleave',function(){beast(bi)});
-  beast(0);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){clearTimeout(bt);beast(bi)});
+/* ---------- HERO ---------- */
+const hero = document.querySelector('.hero');
+const bgs = [...hero.querySelectorAll('.bg')];
+const copies = [...hero.querySelectorAll('.slide-copy')];
+const ticks = [...hero.querySelectorAll('.ticks button')];
+const DUR = 8000;
+let cur = 0, timer = null;
+hero.style.setProperty('--dur', DUR + 'ms');
 
-  (function(){
-    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var tones={ember:[[255,255,255],[200,200,200],[150,150,150]],blood:[[255,255,255],[200,200,200],[150,150,150]]};
-    document.querySelectorAll('canvas.motes').forEach(function(cv){
-      var ctx=cv.getContext('2d'),pal=tones[cv.dataset.tone]||tones.ember,ps=[],w=0,h=0,dpr=1,raf=null,visible=false,last=0;
-      function make(randY){var c=pal[Math.random()*pal.length|0];return{x:Math.random()*w,y:randY?Math.random()*h:h+10,r:.45+Math.random()*.6,a:.25+Math.random()*.4,vy:-(4+Math.random()*10),vx:(Math.random()-.5)*3,ph:Math.random()*6.28,sw:.3+Math.random()*.6,tw:.4+Math.random()*.8,c:c}}
-      function size(){var r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-        var n=Math.round(Math.min(90,w*h/16000));ps=[];for(var i=0;i<n;i++)ps.push(make(true));draw(0)}
-      function draw(dt){ctx.clearRect(0,0,w,h);var t=performance.now()/1000;
-        for(var i=0;i<ps.length;i++){var p=ps[i];
-          if(dt){p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(t*p.sw+p.ph)*4)*dt;if(p.y<-10||p.x<-10||p.x>w+10)ps[i]=make(false)}
-          var al=p.a*(.65+.35*Math.sin(t*p.tw+p.ph)), edge=Math.min(1,p.y/120,(h-p.y)/120);al*=Math.max(0,edge);
-          ctx.fillStyle='rgba('+p.c+','+al+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}}
-      function loop(now){var dt=last?Math.min(.05,(now-last)/1000):0;last=now;draw(dt);raf=visible?requestAnimationFrame(loop):null}
-      size();window.addEventListener('resize',function(){clearTimeout(cv._rt);cv._rt=setTimeout(size,150)});
-      if(reduce)return;
-      new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&!raf){last=0;raf=requestAnimationFrame(loop)}}).observe(cv);
-    });
-  })();
+function show(i){
+  cur = (i + bgs.length) % bgs.length;
+  bgs.forEach((b,k)=>b.classList.toggle('on',k===cur));
+  copies.forEach((c,k)=>c.classList.toggle('on',k===cur));
+  ticks.forEach((t,k)=>{t.classList.remove('on');t.setAttribute('aria-selected',k===cur)});
+  void ticks[cur].offsetWidth; ticks[cur].classList.add('on');
+  document.documentElement.style.setProperty('--acc', copies[cur].dataset.acc);
+  restart();
+}
+function restart(){ clearTimeout(timer); if(!reduce && !hero.classList.contains('paused')) timer = setTimeout(()=>show(cur+1), DUR); }
+hero.querySelector('.prev').addEventListener('click',()=>show(cur-1));
+hero.querySelector('.next').addEventListener('click',()=>show(cur+1));
+ticks.forEach((t,k)=>t.addEventListener('click',()=>show(k)));
+hero.addEventListener('mouseenter',()=>{hero.classList.add('paused');clearTimeout(timer)});
+hero.addEventListener('mouseleave',()=>{hero.classList.remove('paused');show(cur)});
+let hx=null;
+hero.addEventListener('touchstart',e=>{hx=e.touches[0].clientX},{passive:true});
+hero.addEventListener('touchend',e=>{ if(hx===null)return; const dx=e.changedTouches[0].clientX-hx; if(Math.abs(dx)>50) show(cur+(dx<0?1:-1)); hx=null; });
 
-  (function(){
-    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    var hero=document.querySelector('.hero'),slides=hero.querySelectorAll('.slide'),copy=hero.querySelector('.copy'),
-        frames=[].slice.call(document.querySelectorAll('.frame')).map(function(f){return{f:f,img:f.querySelector('img')}}),
-        fine=window.matchMedia&&matchMedia('(pointer:fine)').matches,
-        tx=0,ty=0,cx=0,cy=0,raf=null;
-    function frame(){
-      raf=null;
-      var y=window.scrollY,h=hero.offsetHeight,vh=window.innerHeight;
-      cx+=(tx-cx)*.08; cy+=(ty-cy)*.08;
-      if(y<h){
-        var tr='translate3d('+cx.toFixed(2)+'px,'+(y*.35+cy).toFixed(2)+'px,0)';
-        for(var i=0;i<slides.length;i++)slides[i].style.transform=tr;
-        copy.style.transform='translate3d(0,'+(y*.18).toFixed(1)+'px,0)';
-        copy.style.opacity=Math.max(0,1-y/(h*.7)).toFixed(3);
-      }
-      for(var j=0;j<frames.length;j++){
-        var r=frames[j].f.getBoundingClientRect();
-        if(r.bottom<0||r.top>vh)continue;
-        var p=(r.top+r.height/2-vh/2)/vh;
-        frames[j].img.style.setProperty('--py',(p*-46).toFixed(1)+'px');
-      }
-      if(Math.abs(tx-cx)>.05||Math.abs(ty-cy)>.05)req();
-    }
-    function req(){if(!raf)raf=requestAnimationFrame(frame)}
-    window.addEventListener('scroll',req,{passive:true});
-    window.addEventListener('resize',req);
-    if(fine)hero.addEventListener('pointermove',function(e){tx=(e.clientX/window.innerWidth-.5)*-22;ty=(e.clientY/window.innerHeight-.5)*-14;req()});
-    if(fine)hero.addEventListener('pointerleave',function(){tx=0;ty=0;req()});
-    req();
-  })();
-  var nav=document.getElementById('nav');
-  function onScroll(){nav.classList.toggle('solid',window.scrollY>40)}
-  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
-})();
+/* reel */
+const dlg = document.getElementById('reel'), vid = dlg.querySelector('video');
+document.querySelector('[data-reel]').addEventListener('click',()=>{ dlg.showModal(); vid.currentTime=0; vid.play().catch(()=>{}); });
+dlg.querySelector('.x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('close',()=>vid.pause());
+dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
+
+/* ---------- VAULT ---------- */
+const PLAY = 'Play now';
+const games = [
+  { id:'katabasis', title:'Katabasis', tags:['turn'], c:'#e8742a', code:'OW-001',
+    sub:'Turn-based RPG · Browser & mobile', yr:'2026 · In development',
+    url:'https://mellow-martin.github.io/Katabasis/',
+    spineBg:'img/hero-katabasis.jpg', spinePos:'62% 50%', spineLogo:'img/logo-katabasis.png', lh:.8,
+    front:`<img class="art" src="img/front-katabasis-cover.jpg" alt="">
+           <div class="shade"></div><img class="logo" src="img/logo-katabasis.png" alt="">
+           <div class="sticker" style="top:68%">Free<br>to play</div>
+           <div class="foot"><p>Thrown from the mountain. Climb back up.</p><img src="img/logo-crest.svg" alt=""></div>` },
+  { id:'oathless', title:'Oathless', tags:['turn'], c:'#b9c7dc', code:'OW-002',
+    sub:'Turn-based RPG · PC browser', yr:'2026 · In development',
+    url:'https://mellow-martin.github.io/Oathless/',
+    spineBg:'img/front-oathless.jpg', spinePos:'50% 50%', spineLogo:'img/logo-oathless-spine.svg', lh:.82,
+    front:`<img class="art" src="img/front-oathless.jpg" alt=""><div class="shade"></div>
+           <img class="logo" src="img/logo-oathless.svg" alt="" style="top:36px;width:88%">
+           <div class="sticker">Free<br>to play</div>
+           <div class="foot"><p>A knight without oath, in the ruins of Morrowmere.</p><img src="img/logo-crest.svg" alt=""></div>` },
+  { id:'catacomb', title:'Catacomb Raider', tags:['action'], c:'#d9b56a', code:'OW-003',
+    sub:'Survivors-like · Desktop & mobile', yr:'2026 · Work in progress, fully playable',
+    url:'https://mellow-martin.github.io/Catacomb-Raider/', pixel:true,
+    spineBg:'img/hero-catacomb.jpg', spinePos:'40% 50%', spineLogo:'img/logo-catacomb.png', lh:.5,
+    front:`<div class="art" style="background:radial-gradient(ellipse 80% 55% at 50% 62%,#2b2a24,#14130f 60%,#090807)"></div><div class="shade"></div>
+           <img class="logo" src="img/logo-catacomb.png" alt="" style="top:56px;width:84%">
+           <img class="sprite" src="img/cr-hound.png" alt="">
+           <div class="sticker">Free<br>to play</div>
+           <div class="foot"><p>Hold the ossuary. The dead don't stop.</p><img src="img/logo-crest.svg" alt=""></div>` },
+  { id:'sealed-1', title:'Sealed tape', tags:['forge'], c:'#6d675f', code:'OW-004', sealed:true,
+    sub:'In the forge', yr:'Unearthing soon' },
+  { id:'sealed-2', title:'Sealed tape', tags:['forge'], c:'#6d675f', code:'OW-005', sealed:true,
+    sub:'In the forge', yr:'Unearthing soon' }
+];
+const filters = [['all','All'],['turn','Turn-based'],['action','Action'],['forge','In the forge']];
+
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const track = document.getElementById('track'), shelf = document.getElementById('shelf');
+
+track.innerHTML = games.map((g,i)=>`
+  <button class="tape" type="button" data-i="${i}" style="--c:${g.c}" aria-label="${esc(g.title)}${g.sealed?' (coming soon)':''}">
+    <div class="box">
+      <div class="cass"></div>
+      <div class="face front${g.sealed?' sealed':''}">
+        <div class="top"><span>Ossuary Works · Home Arcade</span><b>${g.code}</b></div>
+        ${g.sealed ? `<img class="crestbig" src="img/logo-crest.svg" alt=""><div class="seal">Sealed</div>` : g.front}
+      </div>
+      <div class="face spine" style="${g.spineBg?`background-image:url(${g.spineBg});background-position:${g.spinePos};${g.pixel?'image-rendering:pixelated;':''}`:''}">
+        <img class="crest" src="img/logo-crest.svg" alt="">
+        <div class="band"></div>
+        <div class="name">${g.spineLogo ? `<img src="${g.spineLogo}" alt="" style="--lh:${g.lh||.6}">` : `<span>${esc(g.spineText || 'In the forge')}</span>`}</div>
+        <div class="code">${g.code}</div>
+        <div class="bars"></div>
+      </div>
+      <div class="face side"></div>
+    </div>
+  </button>`).join('');
+
+const tapes = [...track.children];
+let filter = 'all', active = 0;
+
+const fWrap = document.getElementById('filters');
+fWrap.innerHTML = filters.map(([k,l])=>`<button type="button" data-f="${k}" class="${k==='all'?'on':''}">${l}</button>`).join('');
+fWrap.addEventListener('click',e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  filter = b.dataset.f;
+  [...fWrap.children].forEach(x=>x.classList.toggle('on',x===b));
+  const vis = visible();
+  if(!vis.includes(active)) active = vis[0];
+  render();
+});
+
+function visible(){ return games.map((g,i)=>i).filter(i=> filter==='all' || games[i].tags.includes(filter)); }
+function px(name){ return parseFloat(getComputedStyle(document.querySelector('.vault')).getPropertyValue(name)); }
+
+function render(){
+  const vis = visible(), F = px('--f'), D = px('--d'), M = px('--m');
+  let x = 0, center = 0;
+  tapes.forEach((t,i)=>{
+    const on = i===active, shown = vis.includes(i);
+    t.classList.toggle('on', on);
+    t.classList.toggle('gone', !shown);
+    t.setAttribute('aria-current', on);
+    t.tabIndex = shown ? 0 : -1;
+    if(!shown) return;
+    const w = on ? F + 2*M : D + 6;
+    if(on) center = x + w/2;
+    x += w;
+    const v = t.querySelector('video');
+    if(v){ if(on && !reduce){ v.preload='auto'; v.play().catch(()=>{}); } else v.pause(); }
+  });
+  track.style.transform = `translateX(${shelf.clientWidth/2 - center}px)`;
+  const g = games[active];
+  document.getElementById('cTitle').textContent = g.title;
+  document.getElementById('cSub').textContent = g.sub;
+  document.getElementById('cYr').textContent = g.yr;
+  const play = document.getElementById('cPlay');
+  play.hidden = !g.url; if(g.url) play.href = g.url;
+  document.querySelector('.vault').style.setProperty('--acc', g.c);
+  document.getElementById('count').textContent = `${vis.indexOf(active)+1} / ${vis.length} · 3 playable`;
+}
+function step(d){ const vis = visible(); const k = vis.indexOf(active); active = vis[(k + d + vis.length) % vis.length]; render(); }
+
+track.addEventListener('click',e=>{
+  if(dragged) return;
+  const t = e.target.closest('.tape'); if(!t) return;
+  const i = +t.dataset.i;
+  if(i===active && games[i].url){ window.location.href = games[i].url; return; }
+  active = i; render();
+});
+document.getElementById('cPrev').addEventListener('click',()=>step(-1));
+document.getElementById('cNext').addEventListener('click',()=>step(1));
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')) return;
+  const r = shelf.getBoundingClientRect();
+  const inView = r.top < innerHeight*0.8 && r.bottom > innerHeight*0.2;
+  if(e.key==='ArrowLeft'){ inView ? step(-1) : show(cur-1); }
+  if(e.key==='ArrowRight'){ inView ? step(1) : show(cur+1); }
+});
+
+/* drag / swipe on the shelf */
+let sx = null, dragged = false, acc = 0;
+shelf.addEventListener('pointerdown',e=>{ sx = e.clientX; dragged = false; acc = 0; });
+shelf.addEventListener('pointermove',e=>{
+  if(sx===null) return;
+  const dx = e.clientX - sx;
+  if(Math.abs(dx) > 60){ step(dx<0?1:-1); sx = e.clientX; dragged = true; }
+});
+addEventListener('pointerup',()=>{ sx = null; setTimeout(()=>dragged=false,0); });
+/* mouse wheel / trackpad over the tapes flips through the shelf;
+   at either end of the shelf the page scrolls on as normal */
+let wheelLock = 0;
+shelf.addEventListener('wheel',e=>{
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  const dir = d > 0 ? 1 : -1;
+  const vis = visible(), k = vis.indexOf(active);
+  if((dir > 0 && k === vis.length-1) || (dir < 0 && k === 0)) return;
+  e.preventDefault();
+  const now = Date.now(); if(now - wheelLock < 320 || Math.abs(d) < 4) return;
+  active = vis[k + dir]; render(); wheelLock = now;
+},{passive:false});
+
+/* hero → vault links */
+document.querySelectorAll('[data-vault]').forEach(b=>b.addEventListener('click',()=>{
+  filter='all'; [...fWrap.children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));
+  active = +b.dataset.vault; render();
+  document.getElementById('vault').scrollIntoView({behavior: reduce?'auto':'smooth'});
+}));
+
+const ro = new ResizeObserver(()=>render()); ro.observe(shelf);
+render(); show(0);
+}
 </script>
 </body>
 </html>
