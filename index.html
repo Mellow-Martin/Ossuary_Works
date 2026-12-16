@@ -3,17 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ossuary Works hero and vault</title>
-<meta name="claude:search" content="Hero banner and game catalog for Ossuary Works, a dark fantasy browser game portal. A full-bleed key-art slider presents Katabasis, Oathless and Catacomb Raider, and below it a 3D VHS-shelf catalog lets visitors scroll tape spines and pull one out to see its box art. Dark stone, bone and ember palette with Cinzel lettering, styled like a video-rental shelf.">
+<title>Ossuary Works</title>
+<meta name="claude:search" content="Ossuary Works, a dark fantasy browser game portal. A full-bleed key-art slider presents Katabasis, Oathless and Catacomb Raider, and a 3D VHS-shelf catalog lets visitors scroll tape spines and pull one out to see its box art. Content is loaded from a data file that a companion editor writes. Dark stone, bone and ember palette with Cinzel lettering, styled like a video-rental shelf.">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  HOW THIS PAGE WORKS
+  All words, images and section order live in content/site.js (edit it with editor.html).
+  This file holds the styles and the code that draws each section type:
+    hero        full-bleed slider       variants: text-left, text-right · height: full, medium
+    vault       3D VHS shelf catalog    variants: open, framed
+    patchnotes  update log              variants: stacked, columns
+    feature     text + image band       variants: image-right, image-left · width: contained, wide
+-->
 <style>
-/* Ossuary Works — stone ground, bone type, accent changes per game (ember / moonlight / grave-gold) */
+/* ---------- shared ---------- */
 :root{color-scheme:dark;--bg:#0b0a0c;--stone:#151316;--bone:#ece4d4;--ash:#a39c90;--dim:#6d675f;--line:rgba(236,228,212,.12);--acc:#e8742a;
-  --display:'Cinzel',Georgia,serif;--serif:'Cormorant Garamond',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+  --max:1320px;--gut:96px;--display:'Cinzel',Georgia,serif;--serif:'Cormorant Garamond',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--bone);font:16px/1.55 var(--serif);overflow-x:clip}
 a{color:inherit}img{display:block;max-width:100%}
 button{font:inherit;color:inherit}
@@ -21,52 +31,43 @@ button{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 26px;font:700 13px var(--display);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border:1px solid var(--bone);cursor:pointer;transition:background .2s,color .2s,transform .2s}
 .btn.solid{background:var(--bone);color:#141114}.btn.solid:hover{background:var(--acc);border-color:var(--acc);transform:translateY(-2px)}
 .btn.ghost{background:transparent;border-color:rgba(236,228,212,.4)}.btn.ghost:hover{border-color:var(--bone);background:rgba(236,228,212,.08)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+@media(max-width:860px){:root{--gut:22px}}
+.sec-title{font:700 clamp(30px,3.6vw,46px)/1.05 var(--display);letter-spacing:.04em;margin:0}
+.empty-note{font:400 13px var(--mono);color:var(--dim);border:1px dashed var(--line);padding:28px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<!-- ============ NAV ============ -->
-<style>
+/* ---------- nav ---------- */
 nav{position:absolute;inset:0 0 auto;z-index:20;background:linear-gradient(180deg,rgba(11,10,12,.9),transparent)}
-nav .in{max-width:1320px;margin:0 auto;height:84px;padding:0 28px;display:flex;align-items:center;gap:40px}
+nav .in{max-width:var(--max);margin:0 auto;height:84px;padding:0 var(--gut);display:flex;align-items:center;gap:40px}
 nav .wm{height:52px;width:auto}
-nav ul{display:flex;gap:30px;list-style:none;margin:0 auto 0 0;padding:0}
+nav ul{display:flex;gap:30px;list-style:none;margin:0 auto 0 0;padding:0}nav ul a{white-space:nowrap}
 nav ul a{font:500 12px var(--display);letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--ash);padding:8px 0;border-bottom:1px solid transparent}
-nav ul a:hover,nav ul a.on{color:var(--bone);border-color:var(--acc)}
+nav ul a:hover,nav ul li:first-child a{color:var(--bone);border-color:var(--acc)}
 nav ul .soon{font:400 10px var(--mono);letter-spacing:.04em;color:var(--dim);margin-left:6px;text-transform:none}
 nav .btn{min-height:40px;padding:0 18px;font-size:11px;white-space:nowrap;gap:0}
-@media(max-width:860px){nav .long{display:none}nav ul{display:none}nav .in{justify-content:space-between}nav .wm{height:40px}}
-</style>
-<nav>
-  <div class="in">
-    <a href="#top" aria-label="Ossuary Works home"><img class="wm" src="img/logo-wordmark.svg" alt="Ossuary Works"></a>
-    <ul>
-      <li><a href="#top" class="on">Home</a></li>
-      <li><a href="#vault">Games</a></li>
-      <li><a href="https://ossuaryworks.com/making-katabasis/">The making of</a></li>
-      <li><a href="#vault" aria-disabled="true">Patch notes<span class="soon">soon</span></a></li>
-    </ul>
-    <a class="btn ghost" href="https://mellowmartin.itch.io/"><span class="long">Ossuary Works on&nbsp;</span>itch.io</a>
-  </div>
-</nav>
+nav.flat{position:relative;background:var(--bg)}
+@media(max-width:1060px){nav ul{display:none}nav .in{justify-content:space-between}}@media(max-width:860px){nav .wm{height:40px}}
 
-<!-- ============ HERO ============ -->
-<style>
+/* ---------- hero ---------- */
 .hero{position:relative;height:min(100svh,920px);min-height:620px;overflow:hidden;display:flex;align-items:center;isolation:isolate}
+.hero.h-medium{height:min(78svh,720px);min-height:540px}
 .bgs{position:absolute;inset:0;z-index:-1}
 .bg{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
 .bg.on{opacity:1}
-.bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 9s ease-out}
+.bg img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);transform:scale(1.08);transition:transform 9s ease-out}
+.bg.pix img{image-rendering:pixelated}
 .bg.on img{transform:scale(1)}
-.bg.kat img{object-position:78% 50%}
-.bg.oath img{object-position:60% 40%}
-.bg.cat img{image-rendering:pixelated;object-position:50% 60%}
 .bgs::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,rgba(11,10,12,.94) 0%,rgba(11,10,12,.7) 32%,rgba(11,10,12,.08) 64%,transparent),
   linear-gradient(0deg,var(--bg) 0%,rgba(11,10,12,.3) 22%,transparent 45%)}
-.hero .copy{width:100%;max-width:1320px;margin:0 auto;padding:60px 28px 0 104px}
+.hero.text-right .bgs::after{background:
+  linear-gradient(270deg,rgba(11,10,12,.94) 0%,rgba(11,10,12,.7) 32%,rgba(11,10,12,.08) 64%,transparent),
+  linear-gradient(0deg,var(--bg) 0%,rgba(11,10,12,.3) 22%,transparent 45%)}
+.hero .copy{width:100%;max-width:var(--max);margin:0 auto;padding:60px var(--gut) 0}
+.hero.text-right .copy{display:flex;justify-content:flex-end}
 .slide-copy{display:none;max-width:780px}
+.hero.text-right .slide-copy{max-width:620px}
 .slide-copy.on{display:block;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .eyebrow{font:700 14px var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin:0 0 14px}
@@ -89,74 +90,24 @@ nav .btn{min-height:40px;padding:0 18px;font-size:11px;white-space:nowrap;gap:0}
 .ticks button.on::after{animation:fill var(--dur,8s) linear forwards}
 .hero.paused .ticks button.on::after{animation-play-state:paused}
 @keyframes fill{to{width:100%}}
-.scrollcue{position:absolute;right:28px;bottom:40px;z-index:5;font:400 11px var(--mono);color:var(--ash);text-decoration:none;display:flex;align-items:center;gap:10px}
+.scrollcue{position:absolute;right:max(var(--gut),calc((100% - var(--max)) / 2 + var(--gut)));bottom:40px;z-index:5;font:400 11px var(--mono);color:var(--ash);text-decoration:none;display:flex;align-items:center;gap:10px}
 .scrollcue::after{content:"";width:1px;height:34px;background:linear-gradient(var(--acc),transparent)}
 @media(max-width:860px){
-  .hero{align-items:flex-end;padding-bottom:110px}
-  .hero .copy{padding:0 22px}
-  .bgs::after{background:linear-gradient(0deg,var(--bg) 0%,rgba(11,10,12,.85) 40%,rgba(11,10,12,.2) 75%,rgba(11,10,12,.6))}
+  .hero,.hero.h-medium{align-items:flex-end;padding-bottom:110px}
+  .hero .copy,.hero.text-right .copy{padding:0 var(--gut);justify-content:flex-start}
+  .bg img{object-position:var(--mpos,var(--pos,50% 50%))}
+  .bgs::after,.hero.text-right .bgs::after{background:linear-gradient(0deg,var(--bg) 0%,rgba(11,10,12,.85) 40%,rgba(11,10,12,.2) 75%,rgba(11,10,12,.6))}
   .arrow{top:auto;bottom:30px;margin:0;width:44px;height:44px}
   .arrow.prev{left:22px}.arrow.next{right:22px}
   .ticks{bottom:40px}.scrollcue{display:none}
-  .bg.oath img{object-position:88% 40%}
 }
-</style>
-<header class="hero" id="top" aria-roledescription="carousel" aria-label="Featured games">
-  <div class="bgs">
-    <div class="bg kat on"><img src="img/hero-katabasis.jpg" alt=""></div>
-    <div class="bg oath"><img src="img/hero-oathless.jpg" alt=""></div>
-    <div class="bg cat"><img src="img/hero-catacomb.jpg" alt=""></div>
-  </div>
 
-  <div class="copy" aria-live="polite">
-    <div class="slide-copy on" data-acc="#e8742a">
-      <p class="eyebrow">Katabasis</p>
-      <h1>Thrown from<br>the mountain</h1>
-      <p class="blurb">You climbed to kill the wyrm, and lost. You wake at the foot of the mountain with nothing but a lantern. The game is the climb back up.</p>
-      <p class="meta">Turn-based RPG · Browser &amp; mobile · Free</p>
-      <div class="actions">
-        <a class="btn solid" href="https://mellow-martin.github.io/Katabasis/">Play now</a>
-        <button class="reel" type="button" data-reel><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i>Watch the title reel</button>
-      </div>
-    </div>
-    <div class="slide-copy" data-acc="#b9c7dc">
-      <p class="eyebrow">Oathless</p>
-      <h1>A knight<br>without oath</h1>
-      <p class="blurb">Turn-based longsword combat across the ruined realm of Morrowmere. Gear is forged, never bought. Fight on, or leave the field.</p>
-      <p class="meta">Turn-based RPG · PC browser · Free</p>
-      <div class="actions">
-        <a class="btn solid" href="https://mellow-martin.github.io/Oathless/">Play now</a>
-        <button class="reel" type="button" data-vault="1"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i>Find it in the vault</button>
-      </div>
-    </div>
-    <div class="slide-copy" data-acc="#d9b56a">
-      <p class="eyebrow">Catacomb Raider</p>
-      <h1>Hold the<br>ossuary</h1>
-      <p class="blurb">The dead pour in and your weapons fire on their own. Your only job is where you stand. Endless waves, four bosses, and a Blood Moon past wave twenty.</p>
-      <p class="meta">Survivors-like · Desktop &amp; mobile · Free</p>
-      <div class="actions">
-        <a class="btn solid" href="https://mellow-martin.github.io/Catacomb-Raider/">Play now</a>
-        <button class="reel" type="button" data-vault="2"><i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i>Find it in the vault</button>
-      </div>
-    </div>
-  </div>
-
-  <button class="arrow prev" type="button" aria-label="Previous game"><svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg></button>
-  <button class="arrow next" type="button" aria-label="Next game"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg></button>
-  <div class="ticks" role="tablist">
-    <button class="on" type="button" role="tab" aria-label="Katabasis"></button>
-    <button type="button" role="tab" aria-label="Oathless"></button>
-    <button type="button" role="tab" aria-label="Catacomb Raider"></button>
-  </div>
-  <a class="scrollcue" href="#vault">The vault</a>
-</header>
-
-<!-- ============ THE VAULT (VHS shelf catalog) ============ -->
-<style>
-.vault{padding:40px 20px 120px;--f:260px;--d:58px;--h:462px;--m:44px}
-.case-frame{max-width:1240px;margin:0 auto;position:relative}
+/* ---------- vault (VHS shelf) ---------- */
+.vault{padding:40px 0 120px;--f:260px;--d:58px;--h:462px;--m:44px}
+.case-frame{max-width:var(--max);margin:0 auto;position:relative}
+.vault.framed .case-frame{background:var(--stone);border:1px solid var(--line);overflow:hidden}
 .case-frame::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 50% 60% at 50% 55%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%);transition:background .6s}
-.vhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:22px 26px 0}
+.vhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:22px var(--gut) 0}
 .vhead h2{font:700 13px var(--display);letter-spacing:.2em;text-transform:uppercase;margin:0;color:var(--bone)}
 .vhead img{height:46px;width:auto}
 .vhead .count{justify-self:end;font:400 12px var(--mono);color:var(--ash)}
@@ -164,7 +115,6 @@ nav .btn{min-height:40px;padding:0 18px;font-size:11px;white-space:nowrap;gap:0}
 .filters button{background:transparent;border:1px solid var(--line);margin-left:-1px;padding:0 14px;height:34px;font:400 12px var(--mono);color:var(--ash);cursor:pointer}
 .filters button:hover{color:var(--bone)}
 .filters button.on{background:var(--bone);color:#141114;border-color:var(--bone);position:relative;z-index:1}
-
 .shelf{position:relative;height:calc(var(--h) + 70px);margin-top:28px;perspective:2400px;perspective-origin:50% 40%;overflow:hidden;touch-action:pan-y;cursor:grab}
 .shelf:active{cursor:grabbing}
 .shelf::after{content:"";position:absolute;left:0;right:0;bottom:22px;height:10px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
@@ -182,15 +132,11 @@ nav .btn{min-height:40px;padding:0 18px;font-size:11px;white-space:nowrap;gap:0}
 .spine{transform:rotateY(-90deg) translateZ(calc(var(--f) / 2))}
 .side{transform:rotateY(90deg) translateZ(calc(var(--f) / 2));background:linear-gradient(90deg,#0a0a0b,#1c1a1d 60%,#0a0a0b)}
 .cass{position:absolute;top:10px;bottom:10px;left:14%;right:-12%;transform:translateZ(calc(var(--d) / -2 + 4px));background:linear-gradient(90deg,#0d0c0e,#1d1b1f);border:1px solid #2a272c;opacity:0;transition:opacity .4s .3s,right .6s .3s}
-.cass::after{content:"";position:absolute;right:12px;top:30%;width:14px;height:40%;background:var(--acc);opacity:.85}
+.cass::after{content:"";position:absolute;right:12px;top:30%;width:14px;height:40%;background:var(--c);opacity:.85}
 .tape.on .cass{opacity:1;right:-9%}
-
-/* wear: scuffed plastic + paper grain over every face */
 .face::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.5;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),
   linear-gradient(100deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(0,0,0,.4))}
-
-/* spine content */
 .spine{display:flex;flex-direction:column;align-items:center;padding:10px 0 12px;background:#141214 center/auto 100% no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .spine::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,11,.55),rgba(10,9,11,.25) 30%,rgba(10,9,11,.35) 70%,rgba(10,9,11,.85))}
 .spine>*{position:relative}
@@ -201,24 +147,18 @@ nav .btn{min-height:40px;padding:0 18px;font-size:11px;white-space:nowrap;gap:0}
 .spine .name span{writing-mode:vertical-rl;font:900 22px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--bone);text-shadow:0 2px 6px #000}
 .spine .code{font:500 9px var(--mono);color:var(--bone);writing-mode:vertical-rl;opacity:.75;margin-bottom:8px}
 .spine .bars{width:26px;height:16px;background:repeating-linear-gradient(90deg,var(--bone) 0 1px,transparent 1px 3px,var(--bone) 3px 5px,transparent 5px 6px);opacity:.7}
-
-/* front content */
 .front .top{position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#0d0c0e;font:500 9px var(--mono);letter-spacing:.08em;color:var(--bone);text-transform:uppercase;z-index:2}
 .front .top b{color:var(--c);font-weight:500}
-.front video,.front>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.front>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .front .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 32%,transparent 58%,rgba(0,0,0,.88))}
 .front .logo{position:absolute;left:50%;transform:translateX(-50%);width:84%;top:40px;z-index:2;filter:drop-shadow(0 4px 10px rgba(0,0,0,.8))}
-.front .wordtitle{position:absolute;left:0;right:0;top:44px;z-index:2;text-align:center;font:900 34px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 3px 16px #000}
 .front .foot{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .front .foot p{margin:0;font:italic 500 15px/1.2 var(--serif);color:#e8dfcf;max-width:70%}
 .front .foot img{width:26px;height:auto;opacity:.9}
 .front .sticker{position:absolute;right:10px;top:29%;z-index:3;width:58px;height:58px;border-radius:50%;background:var(--c);color:#141114;display:grid;place-items:center;text-align:center;font:700 9px/1.15 var(--display);letter-spacing:.06em;text-transform:uppercase;transform:rotate(12deg);box-shadow:0 4px 12px rgba(0,0,0,.5)}
-.front .sprite{position:absolute;left:46%;bottom:70px;width:80%;transform:translateX(-50%);image-rendering:pixelated;z-index:1;filter:drop-shadow(0 10px 20px rgba(0,0,0,.8))}
 .front.sealed{background:radial-gradient(ellipse at 50% 40%,#232026,#0b0a0c 75%)}
 .front.sealed .crestbig{position:absolute;left:50%;top:50%;width:42%;transform:translate(-50%,-55%);opacity:.32}
 .front.sealed .seal{position:absolute;left:0;right:0;bottom:48px;text-align:center;font:700 15px var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--ash)}
-
-/* caption under the shelf */
 .caption{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:12px;max-width:760px;margin:0 auto;padding:6px 20px 40px;text-align:center}
 .caption .nav{width:52px;height:52px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);cursor:pointer}
 .caption .nav:hover{border-color:var(--acc)}
@@ -229,241 +169,374 @@ nav .btn{min-height:40px;padding:0 18px;font-size:11px;white-space:nowrap;gap:0}
 .caption .go{margin-top:18px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .caption .go .btn{min-height:44px;padding:0 20px;font-size:12px}
 .caption .go .btn[hidden]{display:none}
-.hint{position:absolute;left:26px;bottom:18px;font:400 11px var(--mono);color:var(--dim);margin:0}
+.hint{position:absolute;left:var(--gut);bottom:18px;font:400 11px var(--mono);color:var(--dim);margin:0}
 @media(max-width:700px){
   .vault{--f:196px;--d:44px;--h:348px;--m:26px;padding-inline:0}
-  .vhead{grid-template-columns:1fr auto;padding:18px 18px 0}.vhead h2{display:none}.vhead img{justify-self:start;height:38px}
-  .spine .name span{font-size:17px}.front .top{font-size:7px;padding:0 7px;letter-spacing:.04em}.front .wordtitle{font-size:26px}
+  .vault.framed .case-frame{border-inline:0}
+  .vhead{grid-template-columns:1fr auto;padding:18px var(--gut) 0}.vhead h2{display:none}.vhead img{justify-self:start;height:38px}
+  .spine .name span{font-size:17px}.front .top{font-size:7px;padding:0 7px;letter-spacing:.04em}
   .caption{grid-template-columns:44px 1fr 44px;padding-inline:14px}.caption .nav{width:44px;height:44px}
   .hint{display:none}
 }
-</style>
-<section class="vault" id="vault" aria-label="Game catalog">
-  <div class="case-frame">
-    <div class="vhead">
-      <h2>The vault</h2>
-      <img src="img/logo-crest.svg" alt="Ossuary Works crest">
-      <span class="count" id="count"></span>
-    </div>
-    <div class="filters" role="group" aria-label="Filter games" id="filters"></div>
-    <div class="shelf" id="shelf">
-      <div class="track" id="track"></div>
-    </div>
-    <div class="caption" aria-live="polite">
-      <button class="nav" type="button" id="cPrev" aria-label="Previous tape"><svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg></button>
-      <div>
-        <h3 id="cTitle"></h3>
-        <p class="sub" id="cSub"></p>
-        <p class="yr" id="cYr"></p>
-        <div class="go"><a class="btn solid" id="cPlay" href="#">Play now</a></div>
-      </div>
-      <button class="nav" type="button" id="cNext" aria-label="Next tape"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg></button>
-    </div>
-    <p class="hint">Scroll, drag or use ← → to browse</p>
-  </div>
-</section>
 
-<!-- ============ REEL DIALOG ============ -->
+/* ---------- patch notes ---------- */
+.patch{padding:40px 0 110px}
+.patch .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.patch .head p{font:italic 500 19px/1.45 var(--serif);color:var(--ash);margin:10px 0 0;max-width:560px}
+.patch .list{display:grid;gap:0;border-top:1px solid var(--line)}
+.patch.columns .list{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 48px;border-top:0}
+.entry{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;padding:28px 0;border-bottom:1px solid var(--line)}
+.patch.columns .entry{grid-template-columns:1fr;gap:10px;border-top:1px solid var(--line);border-bottom:0}
+.entry .when{font:400 12px/1.7 var(--mono);color:var(--ash)}
+.entry .when b{display:inline-block;font-weight:500;color:#141114;background:var(--c);padding:1px 8px;margin-bottom:6px}
+.entry .when span{display:block;color:var(--c)}
+.entry h3{font:700 22px/1.2 var(--display);letter-spacing:.03em;margin:0 0 10px}
+.entry .notes{font:500 18px/1.5 var(--serif);color:#d8d0c2}
+.entry .notes p{margin:0 0 8px}
+.entry .notes ul{margin:0;padding-left:20px}
+.entry .notes li{margin:0 0 4px}
+.entry .notes li::marker{color:var(--c)}
+.patch .more{margin-top:28px}
+@media(max-width:700px){.entry{grid-template-columns:1fr;gap:8px}}
+
+/* ---------- feature (text + image) ---------- */
+.feature{padding:60px 0}
+.feature .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:56px}
+.feature.wide .grid{max-width:none;padding:0;gap:0}
+.feature.wide .txt{padding:40px var(--gut)}
+.feature .pic{aspect-ratio:4/3;overflow:hidden;background:var(--stone)}
+.feature.wide .pic{aspect-ratio:auto;height:100%;min-height:460px}
+.feature .pic img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%)}
+.feature.image-left .pic{order:-1}
+.feature .txt p.body{font:500 19px/1.55 var(--serif);color:#d8d0c2;margin:18px 0 28px;max-width:520px}
+.feature .txt p.body+p.body{margin-top:-14px}
+@media(max-width:820px){.feature .grid{grid-template-columns:1fr;gap:28px}.feature.image-left .pic{order:0}.feature.wide .txt{padding:0 var(--gut)}.feature.wide .pic{min-height:300px}}
+
+/* ---------- editor preview helpers ---------- */
+.ow-preview [data-sid]{position:relative}
+.ow-preview [data-sid].ow-focus::after{content:"";position:absolute;inset:0;outline:2px dashed var(--acc);outline-offset:-6px;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<div id="app"><noscript>This site needs JavaScript to show its games.</noscript></div>
+
+<dialog id="reel" aria-label="Trailer">
+  <video playsinline loop controls></video>
+  <button class="x" type="button" aria-label="Close">×</button>
+</dialog>
 <style>
 dialog{border:1px solid var(--line);background:#0b0a0c;padding:0;color:var(--bone);max-height:90svh}
 dialog::backdrop{background:rgba(5,4,6,.88)}
 dialog video{display:block;height:min(80svh,760px);width:auto;max-width:90vw}
 dialog .x{position:absolute;top:8px;right:8px;width:44px;height:44px;background:rgba(11,10,12,.7);border:1px solid var(--line);cursor:pointer;font:400 20px var(--mono)}
 </style>
-<dialog id="reel" aria-label="Katabasis title reel">
-  <video src="img/katabasis-reel.mp4" poster="img/front-katabasis.jpg" playsinline loop controls></video>
-  <button class="x" type="button" aria-label="Close">×</button>
-</dialog>
 
+<script src="content/site.js"></script>
 <script>
 {
+const app = document.getElementById('app');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PREVIEW = window.parent !== window;
+if (PREVIEW) document.documentElement.classList.add('ow-preview');
 
-/* ---------- HERO ---------- */
-const hero = document.querySelector('.hero');
-const bgs = [...hero.querySelectorAll('.bg')];
-const copies = [...hero.querySelectorAll('.slide-copy')];
-const ticks = [...hero.querySelectorAll('.ticks button')];
-const DUR = 8000;
-let cur = 0, timer = null;
-hero.style.setProperty('--dur', DUR + 'ms');
-
-function show(i){
-  cur = (i + bgs.length) % bgs.length;
-  bgs.forEach((b,k)=>b.classList.toggle('on',k===cur));
-  copies.forEach((c,k)=>c.classList.toggle('on',k===cur));
-  ticks.forEach((t,k)=>{t.classList.remove('on');t.setAttribute('aria-selected',k===cur)});
-  void ticks[cur].offsetWidth; ticks[cur].classList.add('on');
-  document.documentElement.style.setProperty('--acc', copies[cur].dataset.acc);
-  restart();
-}
-function restart(){ clearTimeout(timer); if(!reduce && !hero.classList.contains('paused')) timer = setTimeout(()=>show(cur+1), DUR); }
-hero.querySelector('.prev').addEventListener('click',()=>show(cur-1));
-hero.querySelector('.next').addEventListener('click',()=>show(cur+1));
-ticks.forEach((t,k)=>t.addEventListener('click',()=>show(k)));
-hero.addEventListener('mouseenter',()=>{hero.classList.add('paused');clearTimeout(timer)});
-hero.addEventListener('mouseleave',()=>{hero.classList.remove('paused');show(cur)});
-let hx=null;
-hero.addEventListener('touchstart',e=>{hx=e.touches[0].clientX},{passive:true});
-hero.addEventListener('touchend',e=>{ if(hx===null)return; const dx=e.changedTouches[0].clientX-hx; if(Math.abs(dx)>50) show(cur+(dx<0?1:-1)); hx=null; });
-
-/* reel */
-const dlg = document.getElementById('reel'), vid = dlg.querySelector('video');
-document.querySelector('[data-reel]').addEventListener('click',()=>{ dlg.showModal(); vid.currentTime=0; vid.play().catch(()=>{}); });
-dlg.querySelector('.x').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('close',()=>vid.pause());
-dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
-
-/* ---------- VAULT ---------- */
-const PLAY = 'Play now';
-const games = [
-  { id:'katabasis', title:'Katabasis', tags:['turn'], c:'#e8742a', code:'OW-001',
-    sub:'Turn-based RPG · Browser & mobile', yr:'2026 · In development',
-    url:'https://mellow-martin.github.io/Katabasis/',
-    spineBg:'img/hero-katabasis.jpg', spinePos:'62% 50%', spineLogo:'img/logo-katabasis.png', lh:.8,
-    front:`<img class="art" src="img/front-katabasis-cover.jpg" alt="">
-           <div class="shade"></div><img class="logo" src="img/logo-katabasis.png" alt="">
-           <div class="sticker" style="top:68%">Free<br>to play</div>
-           <div class="foot"><p>Thrown from the mountain. Climb back up.</p><img src="img/logo-crest.svg" alt=""></div>` },
-  { id:'oathless', title:'Oathless', tags:['turn'], c:'#b9c7dc', code:'OW-002',
-    sub:'Turn-based RPG · PC browser', yr:'2026 · In development',
-    url:'https://mellow-martin.github.io/Oathless/',
-    spineBg:'img/front-oathless.jpg', spinePos:'50% 50%', spineLogo:'img/logo-oathless-spine.svg', lh:.82,
-    front:`<img class="art" src="img/front-oathless.jpg" alt=""><div class="shade"></div>
-           <img class="logo" src="img/logo-oathless.svg" alt="" style="top:36px;width:88%">
-           <div class="sticker">Free<br>to play</div>
-           <div class="foot"><p>A knight without oath, in the ruins of Morrowmere.</p><img src="img/logo-crest.svg" alt=""></div>` },
-  { id:'catacomb', title:'Catacomb Raider', tags:['action'], c:'#d9b56a', code:'OW-003',
-    sub:'Survivors-like · Desktop & mobile', yr:'2026 · Work in progress, fully playable',
-    url:'https://mellow-martin.github.io/Catacomb-Raider/', pixel:true,
-    spineBg:'img/hero-catacomb.jpg', spinePos:'40% 50%', spineLogo:'img/logo-catacomb.png', lh:.5,
-    front:`<div class="art" style="background:radial-gradient(ellipse 80% 55% at 50% 62%,#2b2a24,#14130f 60%,#090807)"></div><div class="shade"></div>
-           <img class="logo" src="img/logo-catacomb.png" alt="" style="top:56px;width:84%">
-           <img class="sprite" src="img/cr-hound.png" alt="">
-           <div class="sticker">Free<br>to play</div>
-           <div class="foot"><p>Hold the ossuary. The dead don't stop.</p><img src="img/logo-crest.svg" alt=""></div>` },
-  { id:'sealed-1', title:'Sealed tape', tags:['forge'], c:'#6d675f', code:'OW-004', sealed:true,
-    sub:'In the forge', yr:'Unearthing soon' },
-  { id:'sealed-2', title:'Sealed tape', tags:['forge'], c:'#6d675f', code:'OW-005', sealed:true,
-    sub:'In the forge', yr:'Unearthing soon' }
-];
-const filters = [['all','All'],['turn','Turn-based'],['action','Action'],['forge','In the forge']];
-
-const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const track = document.getElementById('track'), shelf = document.getElementById('shelf');
-
-track.innerHTML = games.map((g,i)=>`
-  <button class="tape" type="button" data-i="${i}" style="--c:${g.c}" aria-label="${esc(g.title)}${g.sealed?' (coming soon)':''}">
-    <div class="box">
-      <div class="cass"></div>
-      <div class="face front${g.sealed?' sealed':''}">
-        <div class="top"><span>Ossuary Works · Home Arcade</span><b>${g.code}</b></div>
-        ${g.sealed ? `<img class="crestbig" src="img/logo-crest.svg" alt=""><div class="seal">Sealed</div>` : g.front}
-      </div>
-      <div class="face spine" style="${g.spineBg?`background-image:url(${g.spineBg});background-position:${g.spinePos};${g.pixel?'image-rendering:pixelated;':''}`:''}">
-        <img class="crest" src="img/logo-crest.svg" alt="">
-        <div class="band"></div>
-        <div class="name">${g.spineLogo ? `<img src="${g.spineLogo}" alt="" style="--lh:${g.lh||.6}">` : `<span>${esc(g.spineText || 'In the forge')}</span>`}</div>
-        <div class="code">${g.code}</div>
-        <div class="bars"></div>
-      </div>
-      <div class="face side"></div>
-    </div>
-  </button>`).join('');
-
-const tapes = [...track.children];
-let filter = 'all', active = 0;
-
-const fWrap = document.getElementById('filters');
-fWrap.innerHTML = filters.map(([k,l])=>`<button type="button" data-f="${k}" class="${k==='all'?'on':''}">${l}</button>`).join('');
-fWrap.addEventListener('click',e=>{
-  const b = e.target.closest('button'); if(!b) return;
-  filter = b.dataset.f;
-  [...fWrap.children].forEach(x=>x.classList.toggle('on',x===b));
-  const vis = visible();
-  if(!vis.includes(active)) active = vis[0];
-  render();
-});
-
-function visible(){ return games.map((g,i)=>i).filter(i=> filter==='all' || games[i].tags.includes(filter)); }
-function px(name){ return parseFloat(getComputedStyle(document.querySelector('.vault')).getPropertyValue(name)); }
-
-function render(){
-  const vis = visible(), F = px('--f'), D = px('--d'), M = px('--m');
-  let x = 0, center = 0;
-  tapes.forEach((t,i)=>{
-    const on = i===active, shown = vis.includes(i);
-    t.classList.toggle('on', on);
-    t.classList.toggle('gone', !shown);
-    t.setAttribute('aria-current', on);
-    t.tabIndex = shown ? 0 : -1;
-    if(!shown) return;
-    const w = on ? F + 2*M : D + 6;
-    if(on) center = x + w/2;
-    x += w;
-    const v = t.querySelector('video');
-    if(v){ if(on && !reduce){ v.preload='auto'; v.play().catch(()=>{}); } else v.pause(); }
+/* ---------- text helpers (content is text, never markup) ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const br = s => esc(s).replace(/\n/g, '<br>');
+const paras = (s, cls='') => String(s ?? '').split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p${cls ? ` class="${cls}"` : ''}>${br(p.trim())}</p>`).join('');
+const notes = s => {
+  let out = '', list = [];
+  const flush = () => { if (list.length) { out += `<ul>${list.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`; list = []; } };
+  String(s ?? '').split('\n').forEach(line => {
+    const t = line.trim();
+    if (/^[-*•]\s+/.test(t)) list.push(t.replace(/^[-*•]\s+/, ''));
+    else { flush(); if (t) out += `<p>${esc(t)}</p>`; }
   });
-  track.style.transform = `translateX(${shelf.clientWidth/2 - center}px)`;
-  const g = games[active];
-  document.getElementById('cTitle').textContent = g.title;
-  document.getElementById('cSub').textContent = g.sub;
-  document.getElementById('cYr').textContent = g.yr;
-  const play = document.getElementById('cPlay');
-  play.hidden = !g.url; if(g.url) play.href = g.url;
-  document.querySelector('.vault').style.setProperty('--acc', g.c);
-  document.getElementById('count').textContent = `${vis.indexOf(active)+1} / ${vis.length} · 3 playable`;
+  flush(); return out;
+};
+const safeUrl = u => { const s = String(u ?? '').trim(); return /^(javascript|data):/i.test(s) ? '#' : s; };
+const color = c => /^#[0-9a-f]{3,8}$/i.test(String(c ?? '')) ? c : 'var(--acc)';
+const PLAY = '<i><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></i>';
+const ARROW_L = '<svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg>';
+const ARROW_R = '<svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg>';
+
+/* ---------- reel dialog ---------- */
+const dlg = document.getElementById('reel'), vid = dlg.querySelector('video');
+dlg.querySelector('.x').addEventListener('click', () => dlg.close());
+dlg.addEventListener('close', () => vid.pause());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+function openReel(src){ if (!src) return; vid.src = src; dlg.showModal(); vid.currentTime = 0; vid.play().catch(()=>{}); }
+
+/* ---------- section types ---------- */
+const TYPES = {};
+
+TYPES.hero = {
+  html(s){
+    const slides = s.slides || [];
+    if (!slides.length) return `<header class="hero h-${esc(s.height||'full')}"><div class="wrap"><p class="empty-note">This hero has no slides yet.</p></div></header>`;
+    return `<header class="hero ${s.variant==='text-right'?'text-right':''} h-${esc(s.height||'full')}" aria-roledescription="carousel" aria-label="Featured games">
+      <div class="bgs">${slides.map((sl,i)=>`<div class="bg${i?'':' on'}${sl.pixelated?' pix':''}"><img src="${esc(sl.image)}" alt="" style="--pos:${esc(sl.pos||'50% 50%')};${sl.posMobile?`--mpos:${esc(sl.posMobile)}`:''}"></div>`).join('')}</div>
+      <div class="copy" aria-live="polite">${slides.map((sl,i)=>`
+        <div class="slide-copy${i?'':' on'}" data-acc="${esc(color(sl.accent))}">
+          ${sl.eyebrow?`<p class="eyebrow">${esc(sl.eyebrow)}</p>`:''}
+          <h1>${br(sl.title)}</h1>
+          ${sl.blurb?`<p class="blurb">${br(sl.blurb)}</p>`:''}
+          ${sl.meta?`<p class="meta">${esc(sl.meta)}</p>`:''}
+          <div class="actions">
+            ${sl.playUrl?`<a class="btn solid" href="${esc(safeUrl(sl.playUrl))}">${esc(sl.playLabel||'Play now')}</a>`:''}
+            ${sl.action==='reel'&&sl.actionVideo?`<button class="reel" type="button" data-reel="${esc(sl.actionVideo)}">${PLAY}${esc(sl.actionLabel||'Watch the trailer')}</button>`:''}
+            ${sl.action==='vault'?`<button class="reel" type="button" data-vault="${esc(sl.actionGame)}">${PLAY}${esc(sl.actionLabel||'Find it in the vault')}</button>`:''}
+          </div>
+        </div>`).join('')}
+      </div>
+      ${slides.length>1?`<button class="arrow prev" type="button" aria-label="Previous slide">${ARROW_L}</button>
+      <button class="arrow next" type="button" aria-label="Next slide">${ARROW_R}</button>
+      <div class="ticks" role="tablist">${slides.map(sl=>`<button type="button" role="tab" aria-label="${esc(sl.eyebrow||sl.title)}"></button>`).join('')}</div>`:''}
+      ${s.cue!==false && ctx.vaultAnchor?`<a class="scrollcue" href="#${esc(ctx.vaultAnchor)}">The vault</a>`:''}
+    </header>`;
+  },
+  init(el, s){
+    const hero = el.querySelector('.hero'); if (!hero || !(s.slides||[]).length) return;
+    const bgs=[...hero.querySelectorAll('.bg')], copies=[...hero.querySelectorAll('.slide-copy')], ticks=[...hero.querySelectorAll('.ticks button')];
+    const DUR = Math.max(3, +s.autoplay || 8) * 1000, sig = ctx.ac.signal;
+    let cur = 0, timer = null;
+    hero.style.setProperty('--dur', DUR + 'ms');
+    const restart = () => { clearTimeout(timer); if (!reduce && +s.autoplay > 0 && bgs.length > 1 && !hero.classList.contains('paused')) timer = setTimeout(()=>show(cur+1), DUR); };
+    ctx.timers.push(() => clearTimeout(timer));
+    function show(i){
+      cur = (i + bgs.length) % bgs.length;
+      bgs.forEach((b,k)=>b.classList.toggle('on',k===cur));
+      copies.forEach((c,k)=>c.classList.toggle('on',k===cur));
+      ticks.forEach((t,k)=>{t.classList.remove('on');t.setAttribute('aria-selected',k===cur)});
+      if (ticks[cur]) { void ticks[cur].offsetWidth; ticks[cur].classList.add('on'); }
+      document.documentElement.style.setProperty('--acc', copies[cur].dataset.acc);
+      restart();
+    }
+    hero.querySelector('.prev')?.addEventListener('click',()=>show(cur-1),{signal:sig});
+    hero.querySelector('.next')?.addEventListener('click',()=>show(cur+1),{signal:sig});
+    ticks.forEach((t,k)=>t.addEventListener('click',()=>show(k),{signal:sig}));
+    hero.addEventListener('mouseenter',()=>{hero.classList.add('paused');clearTimeout(timer)},{signal:sig});
+    hero.addEventListener('mouseleave',()=>{hero.classList.remove('paused');show(cur)},{signal:sig});
+    let hx=null;
+    hero.addEventListener('touchstart',e=>{hx=e.touches[0].clientX},{passive:true,signal:sig});
+    hero.addEventListener('touchend',e=>{ if(hx===null)return; const dx=e.changedTouches[0].clientX-hx; if(Math.abs(dx)>50) show(cur+(dx<0?1:-1)); hx=null; },{signal:sig});
+    hero.querySelectorAll('[data-reel]').forEach(b=>b.addEventListener('click',()=>openReel(b.dataset.reel),{signal:sig}));
+    hero.querySelectorAll('[data-vault]').forEach(b=>b.addEventListener('click',()=>{
+      const v = ctx.vaults[0]; if (!v) return;
+      v.select(b.dataset.vault); v.el.scrollIntoView({behavior: reduce?'auto':'smooth'});
+    },{signal:sig}));
+    ctx.heroes.push({ step: d => show(cur + d) });
+    show(0);
+  }
+};
+
+TYPES.vault = {
+  html(s){
+    const games = s.games || [];
+    const tape = (g,i) => {
+      const c = color(g.accent);
+      const front = g.sealed
+        ? `<img class="crestbig" src="img/logo-crest.svg" alt=""><div class="seal">Sealed</div>`
+        : `${g.cover?`<img class="art" src="${esc(g.cover)}" alt="" style="object-position:${esc(g.coverPos||'50% 50%')}">`:''}<div class="shade"></div>
+           ${g.logo?`<img class="logo" src="${esc(g.logo)}" alt="" style="top:${+g.logoTop||40}px;width:${+g.logoWidth||84}%">`:''}
+           ${g.sticker?`<div class="sticker" style="top:${+g.stickerTop||29}%">${br(g.stickerText)}</div>`:''}
+           <div class="foot"><p>${esc(g.tagline)}</p><img src="img/logo-crest.svg" alt=""></div>`;
+      return `<button class="tape" type="button" data-i="${i}" style="--c:${esc(c)}" aria-label="${esc(g.title)}${g.sealed?' (coming soon)':''}">
+        <div class="box">
+          <div class="cass"></div>
+          <div class="face front${g.sealed?' sealed':''}"><div class="top"><span>Ossuary Works · Home Arcade</span><b>${esc(g.code)}</b></div>${front}</div>
+          <div class="face spine" style="${g.spineImage?`background-image:url('${esc(g.spineImage)}');background-position:${esc(g.spinePos||'50% 50%')};`:''}">
+            <img class="crest" src="img/logo-crest.svg" alt="">
+            <div class="band"></div>
+            <div class="name">${g.spineLogo?`<img src="${esc(g.spineLogo)}" alt="" style="--lh:${(+g.spineLogoSize||60)/100}">`:`<span>${esc(g.spineText||g.title)}</span>`}</div>
+            <div class="code">${esc(g.code)}</div>
+            <div class="bars"></div>
+          </div>
+          <div class="face side"></div>
+        </div>
+      </button>`;
+    };
+    return `<section class="vault ${s.variant==='framed'?'framed':''}" aria-label="${esc(s.title||'Game catalog')}">
+      <div class="case-frame">
+        <div class="vhead"><h2>${esc(s.title)}</h2><img src="img/logo-crest.svg" alt="Ossuary Works crest"><span class="count"></span></div>
+        ${games.length?`
+        <div class="filters" role="group" aria-label="Filter games">
+          <button type="button" data-f="all" class="on">All</button>
+          ${(s.filters||[]).map(f=>`<button type="button" data-f="${esc(f.key)}">${esc(f.label)}</button>`).join('')}
+        </div>
+        <div class="shelf"><div class="track">${games.map(tape).join('')}</div></div>
+        <div class="caption" aria-live="polite">
+          <button class="nav cprev" type="button" aria-label="Previous tape">${ARROW_L}</button>
+          <div><h3></h3><p class="sub"></p><p class="yr"></p><div class="go"><a class="btn solid cplay" href="#">Play now</a></div></div>
+          <button class="nav cnext" type="button" aria-label="Next tape">${ARROW_R}</button>
+        </div>
+        ${s.hint?`<p class="hint">${esc(s.hint)}</p>`:''}`:`<div class="wrap" style="padding:40px 28px"><p class="empty-note">No games on the shelf yet.</p></div>`}
+      </div>
+    </section>`;
+  },
+  init(el, s){
+    const games = s.games || []; if (!games.length) return;
+    const root = el.querySelector('.vault'), track = el.querySelector('.track'), shelf = el.querySelector('.shelf');
+    const tapes = [...track.children], fWrap = el.querySelector('.filters'), sig = ctx.ac.signal;
+    const playable = games.filter(g=>!g.sealed && g.url).length;
+    let filter = 'all', active = 0;
+    const tagsOf = g => String(g.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+    const visible = () => games.map((g,i)=>i).filter(i => filter==='all' || tagsOf(games[i]).includes(filter));
+    const px = n => parseFloat(getComputedStyle(root).getPropertyValue(n));
+    function render(){
+      const vis = visible(), F = px('--f'), D = px('--d'), M = px('--m');
+      let x = 0, center = 0;
+      tapes.forEach((t,i)=>{
+        const on = i===active, shown = vis.includes(i);
+        t.classList.toggle('on',on); t.classList.toggle('gone',!shown);
+        t.setAttribute('aria-current',on); t.tabIndex = shown?0:-1;
+        if (!shown) return;
+        const w = on ? F + 2*M : D + 6;
+        if (on) center = x + w/2;
+        x += w;
+      });
+      track.style.transform = `translateX(${shelf.clientWidth/2 - center}px)`;
+      const g = games[active];
+      el.querySelector('.caption h3').textContent = g.title;
+      el.querySelector('.caption .sub').textContent = g.sub || '';
+      el.querySelector('.caption .yr').textContent = g.year || '';
+      const play = el.querySelector('.cplay');
+      play.hidden = !g.url || g.sealed; if (g.url) { play.href = safeUrl(g.url); play.textContent = g.playLabel || 'Play now'; }
+      root.style.setProperty('--acc', color(g.accent));
+      el.querySelector('.count').textContent = `${vis.indexOf(active)+1} / ${vis.length} · ${playable} playable`;
+    }
+    const step = d => { const vis = visible(); const k = vis.indexOf(active); active = vis[(k+d+vis.length)%vis.length]; render(); };
+    fWrap.addEventListener('click',e=>{
+      const b = e.target.closest('button'); if(!b) return;
+      filter = b.dataset.f; [...fWrap.children].forEach(x=>x.classList.toggle('on',x===b));
+      const vis = visible(); if (!vis.includes(active)) active = vis[0] ?? 0; render();
+    },{signal:sig});
+    let sx=null, dragged=false;
+    track.addEventListener('click',e=>{
+      if (dragged) return;
+      const t = e.target.closest('.tape'); if(!t) return;
+      const i = +t.dataset.i;
+      if (i===active && games[i].url && !games[i].sealed && !PREVIEW) { location.href = safeUrl(games[i].url); return; }
+      active = i; render();
+    },{signal:sig});
+    el.querySelector('.cprev').addEventListener('click',()=>step(-1),{signal:sig});
+    el.querySelector('.cnext').addEventListener('click',()=>step(1),{signal:sig});
+    shelf.addEventListener('pointerdown',e=>{sx=e.clientX;dragged=false},{signal:sig});
+    shelf.addEventListener('pointermove',e=>{ if(sx===null)return; const dx=e.clientX-sx; if(Math.abs(dx)>60){step(dx<0?1:-1);sx=e.clientX;dragged=true;} },{signal:sig});
+    addEventListener('pointerup',()=>{sx=null;setTimeout(()=>dragged=false,0)},{signal:sig});
+    let lock = 0;
+    shelf.addEventListener('wheel',e=>{
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, dir = d>0?1:-1;
+      const vis = visible(), k = vis.indexOf(active);
+      if ((dir>0 && k===vis.length-1) || (dir<0 && k===0)) return;
+      e.preventDefault();
+      const now = Date.now(); if (now-lock<320 || Math.abs(d)<4) return;
+      active = vis[k+dir]; render(); lock = now;
+    },{passive:false,signal:sig});
+    const ro = new ResizeObserver(()=>render()); ro.observe(shelf); ctx.observers.push(ro);
+    ctx.vaults.push({ el: root, shelf, step,
+      select(title){
+        filter='all'; [...fWrap.children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));
+        const i = games.findIndex(g => g.title.trim().toLowerCase() === String(title).trim().toLowerCase());
+        if (i>=0) active = i; render();
+      }});
+    render();
+  }
+};
+
+TYPES.patchnotes = {
+  html(s){
+    const games = (ctx.data.sections.find(x=>x.type==='vault')||{}).games || [];
+    const acc = name => color((games.find(g=>g.title===name)||{}).accent);
+    const entries = s.entries || [];
+    const limit = Math.max(1, +s.show || 4);
+    const entry = (e,i) => `<article class="entry"${i>=limit?' hidden':''} style="--c:${esc(acc(e.game))}">
+      <div class="when">${e.version?`<b>${esc(e.version)}</b>`:''}<span>${esc(e.game)}</span>${esc(e.date)}</div>
+      <div>${e.title?`<h3>${esc(e.title)}</h3>`:''}<div class="notes">${notes(e.notes)}</div></div>
+    </article>`;
+    return `<section class="patch ${s.variant==='columns'?'columns':''}"><div class="wrap">
+      <div class="head"><div><h2 class="sec-title">${esc(s.title)}</h2>${s.intro?`<p>${br(s.intro)}</p>`:''}</div></div>
+      ${entries.length?`<div class="list">${entries.map(entry).join('')}</div>
+        ${entries.length>limit?`<div class="more"><button class="btn ghost" type="button">Show older notes</button></div>`:''}`
+        :`<p class="empty-note">No patch notes yet.</p>`}
+    </div></section>`;
+  },
+  init(el){
+    const b = el.querySelector('.more button'); if (!b) return;
+    b.addEventListener('click',()=>{ el.querySelectorAll('.entry[hidden]').forEach(x=>x.hidden=false); b.parentElement.remove(); },{signal:ctx.ac.signal});
+  }
+};
+
+TYPES.feature = {
+  html(s){
+    return `<section class="feature ${s.variant==='image-left'?'image-left':'image-right'} ${s.width==='wide'?'wide':''}">
+      <div class="grid ${s.width==='wide'?'':'wrap'}">
+        <div class="txt">
+          ${s.eyebrow?`<p class="eyebrow" style="${s.accent?`color:${esc(color(s.accent))}`:''}">${esc(s.eyebrow)}</p>`:''}
+          <h2 class="sec-title">${br(s.title)}</h2>
+          ${paras(s.body,'body')}
+          ${s.buttonUrl?`<a class="btn solid" href="${esc(safeUrl(s.buttonUrl))}">${esc(s.buttonLabel||'Learn more')}</a>`:''}
+        </div>
+        <div class="pic">${s.image?`<img src="${esc(s.image)}" alt="${esc(s.imageAlt)}" style="--pos:${esc(s.pos||'50% 50%')}">`:''}</div>
+      </div>
+    </section>`;
+  }
+};
+
+/* ---------- nav ---------- */
+function navHtml(site, firstIsHero){
+  return `<nav class="${firstIsHero?'':'flat'}"><div class="in">
+    <a href="#top" aria-label="Ossuary Works home"><img class="wm" src="${esc(site.wordmark||'img/logo-wordmark.svg')}" alt="Ossuary Works"></a>
+    <ul>${(site.nav||[]).map(n=>`<li><a href="${esc(safeUrl(n.url))}">${esc(n.label)}${n.note?`<span class="soon">${esc(n.note)}</span>`:''}</a></li>`).join('')}</ul>
+    ${site.ctaUrl?`<a class="btn ghost" href="${esc(safeUrl(site.ctaUrl))}"><span class="long">${esc(site.ctaLabel||'')}</span><span class="short">${esc(site.ctaShort||'')}</span></a>`:''}
+  </div></nav>`;
 }
-function step(d){ const vis = visible(); const k = vis.indexOf(active); active = vis[(k + d + vis.length) % vis.length]; render(); }
 
-track.addEventListener('click',e=>{
-  if(dragged) return;
-  const t = e.target.closest('.tape'); if(!t) return;
-  const i = +t.dataset.i;
-  if(i===active && games[i].url){ window.location.href = games[i].url; return; }
-  active = i; render();
+/* ---------- render the whole page ---------- */
+let ctx = { ac:new AbortController(), timers:[], observers:[], heroes:[], vaults:[] };
+function render(data){
+  ctx.ac.abort(); ctx.timers.forEach(f=>f()); ctx.observers.forEach(o=>o.disconnect());
+  ctx = { ac:new AbortController(), timers:[], observers:[], heroes:[], vaults:[], data };
+  const site = data.site || {}, sections = (data.sections||[]).filter(s=>!s.hidden && TYPES[s.type]);
+  ctx.vaultAnchor = (sections.find(s=>s.type==='vault')||{}).anchor || '';
+  const first = sections[0];
+  app.innerHTML = navHtml(site, first && first.type==='hero')
+    + sections.map(s=>`<div data-sid="${esc(s.id)}"${s.anchor?` id="${esc(s.anchor)}"`:''}>${TYPES[s.type].html(s)}</div>`).join('');
+  // short CTA label shows on phones only
+  app.querySelectorAll('nav .short').forEach(e=>{ if(!e.textContent) e.remove(); });
+  if (!first || first.type!=='hero' || !first.anchor) app.querySelector('nav').id = 'top';
+  sections.forEach(s=>{ const el = app.querySelector(`[data-sid="${CSS.escape(s.id)}"]`); TYPES[s.type].init?.(el, s); });
+  if (!sections.some(s=>s.type==='hero')) document.documentElement.style.setProperty('--acc','#e8742a');
+}
+const shortCss = document.createElement('style');
+shortCss.textContent = 'nav .short{display:none}@media(max-width:860px){nav .short{display:inline}nav .long:has(+ .short){display:none}}';
+document.head.appendChild(shortCss);
+
+/* arrow keys: vault when it's on screen, otherwise the hero */
+addEventListener('keydown', e=>{
+  if (dlg.open || /input|textarea|select/i.test(document.activeElement?.tagName||'')) return;
+  if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+  const d = e.key==='ArrowLeft' ? -1 : 1;
+  const v = ctx.vaults.find(v=>{ const r=v.shelf.getBoundingClientRect(); return r.top<innerHeight*0.8 && r.bottom>innerHeight*0.2; });
+  if (v) v.step(d); else ctx.heroes[0]?.step(d);
 });
-document.getElementById('cPrev').addEventListener('click',()=>step(-1));
-document.getElementById('cNext').addEventListener('click',()=>step(1));
-document.addEventListener('keydown',e=>{
-  if(document.querySelector('dialog[open]')) return;
-  const r = shelf.getBoundingClientRect();
-  const inView = r.top < innerHeight*0.8 && r.bottom > innerHeight*0.2;
-  if(e.key==='ArrowLeft'){ inView ? step(-1) : show(cur-1); }
-  if(e.key==='ArrowRight'){ inView ? step(1) : show(cur+1); }
-});
 
-/* drag / swipe on the shelf */
-let sx = null, dragged = false, acc = 0;
-shelf.addEventListener('pointerdown',e=>{ sx = e.clientX; dragged = false; acc = 0; });
-shelf.addEventListener('pointermove',e=>{
-  if(sx===null) return;
-  const dx = e.clientX - sx;
-  if(Math.abs(dx) > 60){ step(dx<0?1:-1); sx = e.clientX; dragged = true; }
-});
-addEventListener('pointerup',()=>{ sx = null; setTimeout(()=>dragged=false,0); });
-/* mouse wheel / trackpad over the tapes flips through the shelf;
-   at either end of the shelf the page scrolls on as normal */
-let wheelLock = 0;
-shelf.addEventListener('wheel',e=>{
-  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-  const dir = d > 0 ? 1 : -1;
-  const vis = visible(), k = vis.indexOf(active);
-  if((dir > 0 && k === vis.length-1) || (dir < 0 && k === 0)) return;
-  e.preventDefault();
-  const now = Date.now(); if(now - wheelLock < 320 || Math.abs(d) < 4) return;
-  active = vis[k + dir]; render(); wheelLock = now;
-},{passive:false});
+/* editor live preview */
+if (PREVIEW) {
+  addEventListener('message', e=>{
+    const m = e.data || {};
+    if (m.type==='ow-preview' && m.data) render(m.data);
+    if (m.type==='ow-focus') {
+      app.querySelectorAll('.ow-focus').forEach(x=>x.classList.remove('ow-focus'));
+      const el = app.querySelector(`[data-sid="${CSS.escape(m.id||'')}"]`);
+      if (el) { el.classList.add('ow-focus'); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+    }
+  });
+  app.addEventListener('dblclick', e=>{ const el = e.target.closest('[data-sid]'); if (el) parent.postMessage({type:'ow-select', id:el.dataset.sid}, '*'); });
+  parent.postMessage({type:'ow-ready'}, '*');
+}
 
-/* hero → vault links */
-document.querySelectorAll('[data-vault]').forEach(b=>b.addEventListener('click',()=>{
-  filter='all'; [...fWrap.children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));
-  active = +b.dataset.vault; render();
-  document.getElementById('vault').scrollIntoView({behavior: reduce?'auto':'smooth'});
-}));
-
-const ro = new ResizeObserver(()=>render()); ro.observe(shelf);
-render(); show(0);
+if (window.OW_CONTENT) render(window.OW_CONTENT);
+else app.innerHTML = '<p class="empty-note" style="margin:40px">content/site.js is missing or has an error.</p>';
 }
 </script>
 </body>
