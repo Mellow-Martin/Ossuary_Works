@@ -56,9 +56,9 @@ window.OW_CONTENT = {
           "blurb": "Turn-based longsword combat across the ruined realm of Morrowmere. Gear is forged, never bought. Fight on, or leave the field.",
           "meta": "Turn-based RPG · PC browser · Free",
           "accent": "#b9c7dc",
-          "image": "img/hero-oathless.jpg",
-          "pos": "75% 32%",
-          "posMobile": "76% 50%",
+          "image": "img/hero-oathless-action.jpg",
+          "pos": "72% 48%",
+          "posMobile": "75% 44%",
           "pixelated": false,
           "playLabel": "Play now",
           "playUrl": "https://mellow-martin.github.io/Oathless/",
@@ -73,9 +73,9 @@ window.OW_CONTENT = {
           "blurb": "The dead pour in and your weapons fire on their own. Your only job is where you stand. Endless waves, four bosses, and a Blood Moon past wave twenty.",
           "meta": "Survivors-like · Desktop & mobile · Free",
           "accent": "#d9b56a",
-          "image": "img/hero-catacomb.jpg",
-          "pos": "31% 72%",
-          "posMobile": "37% 82%",
+          "image": "img/hero-catacomb-2.jpg",
+          "pos": "53% 45%",
+          "posMobile": "55% 63%",
           "pixelated": true,
           "playLabel": "Play now",
           "playUrl": "https://mellow-martin.github.io/Catacomb-Raider/",
@@ -171,17 +171,17 @@ window.OW_CONTENT = {
           "sealed": false,
           "cover": "img/front-catacomb.jpg",
           "coverPos": "50% 50%",
-          "logo": "img/logo-catacomb.png",
-          "logoWidth": 84,
-          "logoTop": 56,
+          "logo": "img/logo-catacomb-2.svg",
+          "logoWidth": 64,
+          "logoTop": 42,
           "tagline": "Hold the ossuary. The dead don't stop.",
           "sticker": true,
           "stickerText": "Free\nto play",
-          "stickerTop": 29,
+          "stickerTop": 52,
           "spineImage": "img/front-catacomb.jpg",
           "spinePos": "45% 50%",
-          "spineLogo": "img/logo-catacomb.png",
-          "spineLogoSize": 50,
+          "spineLogo": "img/logo-catacomb-2-spine.svg",
+          "spineLogoSize": 42,
           "spineText": ""
         },
         {
@@ -233,6 +233,69 @@ window.OW_CONTENT = {
           "spineLogo": "",
           "spineLogoSize": 60,
           "spineText": "In the forge"
+        }
+      ]
+    },
+    {
+      "id": "s-oathless-gallery",
+      "type": "gallery",
+      "anchor": "inside-oathless",
+      "hidden": true,
+      "variant": "strip",
+      "game": "Oathless",
+      "accent": "",
+      "eyebrow": "Inside Oathless",
+      "title": "Gather at camp,\nforge at the workshop",
+      "intro": "Between fights, everything in Oathless comes from two loops: work the land at camp, then turn what you bring back into gear, draughts and meals.",
+      "shots": [
+        {
+          "image": "img/oathless-workshop.jpg",
+          "pos": "50% 50%",
+          "title": "The workshop",
+          "caption": "Forge, apothecary and hearth, each with its own skill to level.",
+          "alt": "The Oathless workshop with a forge, a cauldron and a hearth"
+        },
+        {
+          "image": "img/oathless-forge.jpg",
+          "pos": "50% 50%",
+          "title": "The forge",
+          "caption": "Longswords and armour, unlocked region by region and made from the ore found there. Tempering raises a weapon's quality.",
+          "alt": "Forge recipe list with the Duskiron Longsword selected"
+        },
+        {
+          "image": "img/oathless-forged.jpg",
+          "pos": "50% 40%",
+          "title": "Forged, never bought",
+          "caption": "Each new piece is weighed against what you wear before you equip it.",
+          "alt": "A freshly forged Duskiron Longsword compared with the current weapon"
+        },
+        {
+          "image": "img/oathless-apothecary.jpg",
+          "pos": "50% 50%",
+          "title": "The apothecary",
+          "caption": "Healing draughts, blade oils and warding tonics brewed from the herbs you gather.",
+          "alt": "Apothecary recipe list with the Mending Draught selected"
+        },
+        {
+          "image": "img/oathless-hearth.jpg",
+          "pos": "50% 50%",
+          "title": "The hearth",
+          "caption": "What you hunt becomes meals that heal between fights.",
+          "alt": "Hearth recipe list with Roast Hare selected"
+        },
+        {
+          "image": "img/oathless-camp-gather.jpg",
+          "pos": "50% 50%",
+          "title": "Make camp",
+          "caption": "Work ore, herb and game spots by hand. Every haul feeds a gathering skill.",
+          "alt": "The Grey Fen camp with a Grave-iron spot being mined"
+        },
+        {
+          "image": "img/oathless-camp-hirelings.jpg",
+          "pos": "50% 50%",
+          "title": "Hirelings",
+          "caption": "Hire a miner, herb-wife, trapper and seam-cutter who keep gathering while you are away.",
+          "alt": "The Grey Fen camp with the hirelings panel open"
         }
       ]
     },
