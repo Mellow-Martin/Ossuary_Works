@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ossuary Works</title>
+<title>Ossuary Works hero and vault</title>
 <meta name="claude:search" content="Ossuary Works, a dark fantasy browser game portal. A full-bleed key-art slider presents Katabasis, Oathless and Catacomb Raider, and a 3D VHS-shelf catalog lets visitors scroll tape spines and pull one out to see its box art. Content is loaded from a data file that a companion editor writes. Dark stone, bone and ember palette with Cinzel lettering, styled like a video-rental shelf.">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,10 +14,11 @@
   All words, images and section order live in content/site.js (edit it with editor.html).
   This file holds the styles and the code that draws each section type:
     hero        full-bleed slider       variants: text-left, text-right · height: full, medium
-    vault       3D VHS shelf catalog    variants: open, framed
+    vault       3D VHS shelf catalog    variants: stage (full-screen hero), open, framed
     patchnotes  update log              variants: stacked, columns
     feature     text + image band       variants: image-right, image-left · width: contained, wide
     gallery     screenshot strip        variants: strip, mosaic · click a shot to enlarge
+    depth       flip tiles, one per game · hover or tap to turn over
 -->
 <style>
 /* ---------- shared ---------- */
@@ -180,14 +181,114 @@ nav.flat{position:relative;background:var(--bg)}
   .hint{display:none}
 }
 
+/* ---------- vault: stage variant (the shelf as the hero) ---------- */
+.vault.stage{position:relative;padding:0;overflow:hidden;isolation:isolate;container-type:inline-size;--f:270px;--d:60px;--h:480px;--m:46px;
+  --edge:max(var(--gut),calc((100cqw - var(--max)) / 2 + var(--gut)))}
+.stage .backs{position:absolute;inset:0;z-index:-1;background:var(--bg)}
+.stage .back{position:absolute;inset:0;opacity:0;transition:opacity 1s ease}
+.stage .back.on{opacity:1}
+.stage .back img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);filter:brightness(.62) saturate(.9);transform:scale(1.06);transition:transform 10s ease-out}
+.stage .back.on img{transform:scale(1)}
+.stage .back.pix img{image-rendering:pixelated}
+.stage .back.none{background:radial-gradient(ellipse at 70% 45%,#1e1b20,var(--bg) 70%)}
+.stage .back img.crestbg{position:absolute;inset:auto;left:62%;top:50%;width:min(36vw,440px);height:auto;transform:translate(-50%,-50%);opacity:.07;filter:none}
+.stage .backs::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),
+  linear-gradient(90deg,rgba(11,10,12,.96) 0%,rgba(11,10,12,.78) 30%,rgba(11,10,12,.25) 58%,rgba(11,10,12,.45) 100%),
+  linear-gradient(0deg,var(--bg) 0%,rgba(11,10,12,.2) 26%,transparent 50%),
+  linear-gradient(180deg,rgba(11,10,12,.92) 0%,rgba(11,10,12,.5) 14%,transparent 26%)}
+.stage .grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);align-items:center;min-height:min(100svh,980px);padding:96px 0 40px}
+.stage .pitch{padding:0 32px 0 var(--edge);position:relative}
+.stage .osd{display:flex;align-items:center;gap:10px;font:500 13px var(--mono);letter-spacing:.12em;color:var(--bone);text-shadow:0 0 6px rgba(236,228,212,.45);margin-bottom:26px}
+.stage .osd svg{width:11px;height:12px;fill:var(--bone)}
+.stage .osd .ocode{color:var(--acc);text-shadow:none}
+.stage .osd .tc{margin-left:auto;color:var(--ash);text-shadow:none;max-width:12ch}
+.stage .gcopy{display:none}
+.stage .gcopy.on{display:block;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.stage .gcopy h1{font:900 clamp(34px,3.7vw,62px)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;margin:0;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.stage .gcopy .blurb{font:italic 500 clamp(18px,1.5vw,21px)/1.5 var(--serif);color:#d8d0c2;margin:22px 0 10px;max-width:460px}
+.stage .gcopy .meta{font:400 12px var(--mono);color:var(--ash);margin:0 0 30px}
+.stage .gcopy .actions{display:flex;gap:22px;align-items:center;flex-wrap:wrap;min-height:48px}
+.stage .gcopy .reel{text-decoration:none}
+.stage .rack{position:relative;min-width:0;padding-right:0}
+.stage .racktop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--edge) 0 40px}
+.stage .racktop h2{font:700 13px var(--display);letter-spacing:.2em;text-transform:uppercase;margin:0;color:var(--ash)}
+.stage .filters{margin:0;padding:0;justify-content:flex-end}
+.stage .filters button{background:rgba(11,10,12,.55)}
+.stage .filters button.on{background:var(--bone);color:#141114}
+.stage .shelf{margin-top:18px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 90%,transparent)}
+.stage .shelf::before{content:"";position:absolute;left:0;right:0;bottom:22px;height:2px;background:linear-gradient(90deg,transparent,rgba(236,228,212,.18) 20%,rgba(236,228,212,.18) 80%,transparent)}
+.stage .rackbot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:0 var(--edge) 0 40px;justify-content:flex-end}
+.stage .shelfwrap{position:relative;margin-top:18px}
+.stage .shelfwrap .shelf{margin-top:0}
+.stage .side-nav{position:absolute;top:calc(18px + var(--h) / 2);transform:translateY(-50%);z-index:4;width:52px;height:52px;display:grid;place-items:center;background:rgba(11,10,12,.72);border:1px solid var(--line);cursor:pointer;transition:border-color .2s,background .2s}
+.stage .side-nav:hover{border-color:var(--acc);background:rgba(11,10,12,.92)}
+.stage .side-nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+.stage .side-nav.cprev{left:16px}.stage .side-nav.cnext{right:16px}
+.stage .gshots{display:none;flex-basis:100%;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:4px 0 8px;margin-top:4px}
+.stage .gshots.on{display:flex;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.stage .gshots button{flex:0 0 calc((100% - 30px) / 4);aspect-ratio:16/9;padding:0;border:1px solid var(--line);background:#000;overflow:hidden;cursor:zoom-in;scroll-snap-align:start}
+
+.stage .gshots button:hover{border-color:var(--acc)}
+.stage .gshots img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.stage .gshots button:hover img{transform:scale(1.05)}
+.stage .gshots p{margin:0;width:100%;text-align:left;font:400 11px var(--mono);color:var(--dim)}
+.stage .rackbot .count{font:400 12px var(--mono);color:var(--ash);min-width:150px;text-align:right}
+.stage .rackbot .hint2{flex-basis:100%;text-align:right;font:400 11px var(--mono);color:var(--dim);pointer-events:none}
+.stage .shotband{max-width:var(--max);margin:0 auto;padding:0 var(--gut) 60px}
+.stage .sbin{position:relative}
+.stage .shotband .gshots{margin:0}
+.stage .snav{position:absolute;top:calc(50% - 4px);transform:translateY(-50%);z-index:2;width:52px;height:52px;display:grid;place-items:center;background:rgba(11,10,12,.72);border:1px solid var(--line);cursor:pointer;transition:border-color .2s,background .2s,opacity .2s}
+.stage .snav:hover{border-color:var(--acc);background:rgba(11,10,12,.92)}
+.stage .snav:disabled{opacity:.3;cursor:default;border-color:var(--line)}
+.stage .snav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+.stage .snav.sprev{left:-68px}.stage .snav.snext{right:-68px}
+@media(max-width:980px){.stage .gshots button{flex-basis:calc((100% - 10px) / 2)}}
+@media(max-width:860px){.stage .snav{width:44px;height:44px}.stage .snav.sprev{left:6px}.stage .snav.snext{right:6px}}
+@media(min-width:981px){.stage .racktop{flex-wrap:wrap}.stage .racktop .filters{margin-left:auto}
+  .stage .shelfwrap{margin-right:var(--edge)}
+  .stage .shelf{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 97%,transparent)}}
+@media(max-width:1180px){.vault.stage{--f:236px;--d:52px;--h:420px;--m:36px}}
+@media(max-width:980px){
+  .stage .grid{grid-template-columns:1fr;padding:110px 0 30px;min-height:0;gap:26px}
+  .stage .pitch{padding:0 var(--gut)}
+  .stage .backs::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),linear-gradient(0deg,var(--bg) 0%,rgba(11,10,12,.55) 45%,rgba(11,10,12,.75) 100%)}
+  .stage .back img{object-position:var(--mpos,var(--pos,50% 50%))}
+  .stage .racktop,.stage .rackbot{padding:0 var(--gut)}
+  .stage .racktop h2{display:none}.stage .filters{justify-content:flex-start;flex-wrap:wrap}
+  .stage .rackbot .hint2{display:none}
+}
+@media(max-width:700px){.vault.stage{--f:196px;--d:44px;--h:348px;--m:24px}.stage .side-nav{width:44px;height:44px}.stage .side-nav.cprev{left:10px}.stage .side-nav.cnext{right:10px}.stage .gshots button{flex-basis:78%}.stage .osd .tc{display:none}.stage .gcopy .blurb{font-size:17px}}
+
+/* ---------- depth (flip tiles) ---------- */
+.depth{padding:30px 0 90px}
+.depth .head{margin-bottom:30px}
+.depth .head p{font:italic 500 19px/1.45 var(--serif);color:var(--ash);margin:10px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px}
+.tile{--acc:var(--c);position:relative;aspect-ratio:3/4;perspective:1600px;cursor:pointer}
+.tile .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.tile.flip .in{transform:rotateY(180deg)}
+@media(hover:hover){.tile:hover .in{transform:rotateY(180deg)}}
+.tile .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:1px solid var(--line);background:var(--stone)}
+.tile .ft img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%)}
+.tile .ft::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(11,10,12,.94))}
+.tile .lbl{position:absolute;left:24px;right:24px;bottom:22px;z-index:1}
+.tile .eyebrow{color:var(--c);margin:0 0 8px}
+.tile h3{font:700 clamp(22px,2vw,28px)/1.1 var(--display);letter-spacing:.03em;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.tile .bk{transform:rotateY(180deg);padding:28px 26px 26px;display:flex;flex-direction:column;background:radial-gradient(ellipse 90% 60% at 50% 0%,color-mix(in srgb,var(--c) 18%,transparent),transparent 70%),var(--stone)}
+.tile .bk ul{margin:16px 0 18px;padding-left:20px;font:500 16px/1.45 var(--serif);color:#d8d0c2}
+.tile .bk li{margin:0 0 9px}.tile .bk li::marker{color:var(--c)}
+.tile .bk .btn{margin-top:auto;align-self:flex-start;min-height:44px;padding:0 20px;font-size:12px}
+
 /* ---------- patch notes ---------- */
 .patch{padding:40px 0 110px}
 .patch .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.patch .sec-title{font-size:clamp(22px,2.2vw,30px)}
 .patch .head p{font:italic 500 19px/1.45 var(--serif);color:var(--ash);margin:10px 0 0;max-width:560px}
 .patch .list{display:grid;gap:0;border-top:1px solid var(--line)}
 .patch.columns .list{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 48px;border-top:0}
 .entry{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;padding:28px 0;border-bottom:1px solid var(--line)}
-.patch.columns .entry{grid-template-columns:1fr;gap:10px;border-top:1px solid var(--line);border-bottom:0}
+.patch.columns .entry{grid-template-columns:1fr;gap:10px;border-top:1px solid var(--line);border-bottom:0;align-content:start}
 .entry .when{font:400 12px/1.7 var(--mono);color:var(--ash)}
 .entry .when b{display:inline-block;font-weight:500;color:#141114;background:var(--c);padding:1px 8px;margin-bottom:6px}
 .entry .when span{display:block;color:var(--c)}
@@ -198,7 +299,19 @@ nav.flat{position:relative;background:var(--bg)}
 .entry .notes li{margin:0 0 4px}
 .entry .notes li::marker{color:var(--c)}
 .patch .more{margin-top:28px}
-@media(max-width:700px){.entry{grid-template-columns:1fr;gap:8px}}
+.entry.pic{grid-template-columns:170px minmax(0,1fr) minmax(0,400px);gap:24px 40px}
+.entry .epic{display:block;width:100%;aspect-ratio:16/10;padding:0;border:1px solid var(--line);background:#000;overflow:hidden;cursor:zoom-in;align-self:start}
+.entry .epic:hover{border-color:var(--c)}
+.entry .epic img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.entry .epic:hover img{transform:scale(1.03)}
+.patch.columns .entry.pic{grid-template-columns:1fr}
+@media(max-width:980px){.entry.pic{grid-template-columns:150px minmax(0,1fr) minmax(0,300px);gap:20px 28px}}
+.patch .ptags{margin:0;padding:0;justify-content:flex-end}
+.patch .ptags button{height:38px;padding:0 16px}
+.patch .ptags button[data-g]:not([data-g=""]).on{background:var(--c);border-color:var(--c)}
+.patch [hidden]{display:none!important}
+@media(max-width:700px){.patch .ptags{justify-content:flex-start}.patch .ptags button{height:34px;padding:0 12px}}
+@media(max-width:700px){.entry,.entry.pic{grid-template-columns:1fr;gap:8px}.entry .epic{margin-top:10px}}
 
 /* ---------- feature (text + image) ---------- */
 .feature{padding:60px 0}
@@ -240,9 +353,14 @@ nav.flat{position:relative;background:var(--bg)}
 @media(max-width:860px){.gallery.mosaic .strip{grid-template-columns:1fr}.gallery.mosaic .shot:first-child{grid-column:auto;grid-row:auto}.gallery.mosaic .shot:first-child>button{aspect-ratio:16/9;height:auto;min-height:0}}
 #shotbox{max-width:min(1400px,94vw);width:auto}
 #shotbox img{display:block;max-width:100%;max-height:80svh;width:auto;margin:0 auto}
-#shotbox .cap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;font:500 17px/1.4 var(--serif);color:#d8d0c2}
-#shotbox .cap span{flex:1}
-#shotbox .cap button{width:44px;height:44px;background:transparent;border:1px solid var(--line);cursor:pointer;display:grid;place-items:center}
+#shotbox .cap{display:contents}
+#shotbox .cap span{display:none}
+#shotbox .cap button{position:absolute;z-index:2;width:52px;height:52px;background:rgba(11,10,12,.72);border:1px solid var(--line);cursor:pointer;display:grid;place-items:center;font:400 22px var(--mono);transition:border-color .2s,background .2s}
+#shotbox .cap button:hover{border-color:var(--acc);background:rgba(11,10,12,.92)}
+#shotbox .cap .sp{left:14px;top:50%;transform:translateY(-50%)}
+#shotbox .cap .sn{right:14px;top:50%;transform:translateY(-50%)}
+#shotbox .cap .sx{top:12px;right:12px;width:44px;height:44px}
+@media(max-width:700px){#shotbox .cap .sp,#shotbox .cap .sn{width:44px;height:44px}#shotbox .cap .sp{left:8px}#shotbox .cap .sn{right:8px}}
 #shotbox .cap svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 
 /* ---------- editor preview helpers ---------- */
@@ -368,46 +486,92 @@ TYPES.hero = {
 };
 
 TYPES.vault = {
+  tape(g, i){
+    const c = color(g.accent);
+    const front = g.sealed
+      ? `<img class="crestbig" src="img/logo-crest.svg" alt=""><div class="seal">Sealed</div>`
+      : `${g.cover?`<img class="art" src="${esc(g.cover)}" alt="" style="object-position:${esc(g.coverPos||'50% 50%')}">`:''}<div class="shade"></div>
+         ${g.logo?`<img class="logo" src="${esc(g.logo)}" alt="" style="top:${+g.logoTop||40}px;width:${+g.logoWidth||84}%">`:''}
+         ${g.sticker?`<div class="sticker" style="top:${+g.stickerTop||29}%">${br(g.stickerText)}</div>`:''}
+         <div class="foot"><p>${esc(g.tagline)}</p><img src="img/logo-crest.svg" alt=""></div>`;
+    return `<button class="tape" type="button" data-i="${i}" style="--c:${esc(c)}" aria-label="${esc(g.title)}${g.sealed?' (coming soon)':''}">
+      <div class="box">
+        <div class="cass"></div>
+        <div class="face front${g.sealed?' sealed':''}"><div class="top"><span>Ossuary Works · Home Arcade</span><b>${esc(g.code)}</b></div>${front}</div>
+        <div class="face spine" style="${g.spineImage?`background-image:url('${esc(g.spineImage)}');background-position:${esc(g.spinePos||'50% 50%')};`:''}">
+          <img class="crest" src="img/logo-crest.svg" alt="">
+          <div class="band"></div>
+          <div class="name">${g.spineLogo?`<img src="${esc(g.spineLogo)}" alt="" style="--lh:${(+g.spineLogoSize||60)/100}">`:`<span>${esc(g.spineText||g.title)}</span>`}</div>
+          <div class="code">${esc(g.code)}</div>
+          <div class="bars"></div>
+        </div>
+        <div class="face side"></div>
+      </div>
+    </button>`;
+  },
   html(s){
     const games = s.games || [];
-    const tape = (g,i) => {
-      const c = color(g.accent);
-      const front = g.sealed
-        ? `<img class="crestbig" src="img/logo-crest.svg" alt=""><div class="seal">Sealed</div>`
-        : `${g.cover?`<img class="art" src="${esc(g.cover)}" alt="" style="object-position:${esc(g.coverPos||'50% 50%')}">`:''}<div class="shade"></div>
-           ${g.logo?`<img class="logo" src="${esc(g.logo)}" alt="" style="top:${+g.logoTop||40}px;width:${+g.logoWidth||84}%">`:''}
-           ${g.sticker?`<div class="sticker" style="top:${+g.stickerTop||29}%">${br(g.stickerText)}</div>`:''}
-           <div class="foot"><p>${esc(g.tagline)}</p><img src="img/logo-crest.svg" alt=""></div>`;
-      return `<button class="tape" type="button" data-i="${i}" style="--c:${esc(c)}" aria-label="${esc(g.title)}${g.sealed?' (coming soon)':''}">
-        <div class="box">
-          <div class="cass"></div>
-          <div class="face front${g.sealed?' sealed':''}"><div class="top"><span>Ossuary Works · Home Arcade</span><b>${esc(g.code)}</b></div>${front}</div>
-          <div class="face spine" style="${g.spineImage?`background-image:url('${esc(g.spineImage)}');background-position:${esc(g.spinePos||'50% 50%')};`:''}">
-            <img class="crest" src="img/logo-crest.svg" alt="">
-            <div class="band"></div>
-            <div class="name">${g.spineLogo?`<img src="${esc(g.spineLogo)}" alt="" style="--lh:${(+g.spineLogoSize||60)/100}">`:`<span>${esc(g.spineText||g.title)}</span>`}</div>
-            <div class="code">${esc(g.code)}</div>
-            <div class="bars"></div>
+    const filters = `<div class="filters" role="group" aria-label="Filter games">
+        <button type="button" data-f="all" class="on">All</button>
+        ${(s.filters||[]).map(f=>`<button type="button" data-f="${esc(f.key)}">${esc(f.label)}</button>`).join('')}
+      </div>`;
+    const shelf = `<div class="shelf"><div class="track">${games.map((g,i)=>TYPES.vault.tape(g,i)).join('')}</div></div>`;
+    if (!games.length) return `<section class="vault"><div class="wrap" style="padding:40px var(--gut)"><p class="empty-note">No games on the shelf yet.</p></div></section>`;
+
+    if (s.variant === 'stage') {
+      const backs = games.map((g,i)=>`<div class="back${g.backdropPixelated?' pix':''}${g.backdrop?'':' none'}" data-i="${i}">${g.backdrop
+        ? `<img src="${esc(g.backdrop)}" alt="" style="--pos:${esc(g.backdropPos||'50% 50%')};${g.backdropPosMobile?`--mpos:${esc(g.backdropPosMobile)}`:''}" ${i?'loading="lazy"':''}>`
+        : `<img class="crestbg" src="img/logo-crest.svg" alt="">`}</div>`).join('');
+      const pitch = games.map((g,i)=>`<div class="gcopy" data-i="${i}">
+          <p class="eyebrow">${esc(g.sealed ? g.code : g.title)}</p>
+          <h1>${br(g.headline || g.title)}</h1>
+          ${(g.blurb||g.year)?`<p class="blurb">${br(g.blurb || g.year)}</p>`:''}
+          <p class="meta">${esc(g.meta || g.sub)}</p>
+          <div class="actions">${g.url && !g.sealed ? `<a class="btn solid" href="${esc(safeUrl(g.url))}">${esc(g.playLabel||'Play now')}</a>` : ''}
+            ${g.moreUrl ? `<a class="reel" href="${esc(safeUrl(g.moreUrl))}">${PLAY}${esc(g.moreLabel||'See inside')}</a>` : ''}</div>
+        </div>`).join('');
+      const gshots = games.map((g,i)=>{ const sh = (g.shots||[]).filter(x=>x.image); return `<div class="gshots" data-i="${i}" aria-label="${esc(g.title)} screenshots">${sh.length
+        ? sh.map((x,k)=>`<button type="button" data-k="${k}" aria-label="Enlarge: ${esc(x.title||x.caption||'screenshot')}"><img src="${esc(x.image)}" alt="${esc(x.alt||x.caption||'')}" loading="lazy" style="object-position:${esc(x.pos||'50% 50%')}"></button>`).join('')
+        : `<p>No footage yet</p>`}</div>`; }).join('');
+      return `<section class="vault stage" aria-label="${esc(s.title||'Games')}">
+        <div class="backs" aria-hidden="true">${backs}</div>
+        <div class="grid">
+          <div class="pitch" aria-live="polite">
+            <div class="osd" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg><b>PLAY</b><span class="ocode"></span><span class="tc">SP 0:00:00</span></div>
+            ${pitch}
           </div>
-          <div class="face side"></div>
+          <div class="rack">
+            <div class="racktop"><h2>${esc(s.title)}</h2>${filters}</div>
+            <div class="shelfwrap">
+              ${shelf}
+              <button class="side-nav cprev" type="button" aria-label="Previous tape">${ARROW_L}</button>
+              <button class="side-nav cnext" type="button" aria-label="Next tape">${ARROW_R}</button>
+            </div>
+            <div class="rackbot">
+              <span class="count"></span>
+              ${s.hint?`<span class="hint2">${esc(s.hint)}</span>`:''}
+            </div>
+          </div>
         </div>
-      </button>`;
-    };
+        <div class="shotband"><div class="sbin">
+          <button class="snav sprev" type="button" aria-label="Scroll screenshots left">${ARROW_L}</button>
+          ${gshots}
+          <button class="snav snext" type="button" aria-label="Scroll screenshots right">${ARROW_R}</button>
+        </div></div>
+      </section>`;
+    }
+
     return `<section class="vault ${s.variant==='framed'?'framed':''}" aria-label="${esc(s.title||'Game catalog')}">
       <div class="case-frame">
         <div class="vhead"><h2>${esc(s.title)}</h2><img src="img/logo-crest.svg" alt="Ossuary Works crest"><span class="count"></span></div>
-        ${games.length?`
-        <div class="filters" role="group" aria-label="Filter games">
-          <button type="button" data-f="all" class="on">All</button>
-          ${(s.filters||[]).map(f=>`<button type="button" data-f="${esc(f.key)}">${esc(f.label)}</button>`).join('')}
-        </div>
-        <div class="shelf"><div class="track">${games.map(tape).join('')}</div></div>
+        ${filters}
+        ${shelf}
         <div class="caption" aria-live="polite">
           <button class="nav cprev" type="button" aria-label="Previous tape">${ARROW_L}</button>
           <div><h3></h3><p class="sub"></p><p class="yr"></p><div class="go"><a class="btn solid cplay" href="#">Play now</a></div></div>
           <button class="nav cnext" type="button" aria-label="Next tape">${ARROW_R}</button>
         </div>
-        ${s.hint?`<p class="hint">${esc(s.hint)}</p>`:''}`:`<div class="wrap" style="padding:40px 28px"><p class="empty-note">No games on the shelf yet.</p></div>`}
+        ${s.hint?`<p class="hint">${esc(s.hint)}</p>`:''}
       </div>
     </section>`;
   },
@@ -415,11 +579,32 @@ TYPES.vault = {
     const games = s.games || []; if (!games.length) return;
     const root = el.querySelector('.vault'), track = el.querySelector('.track'), shelf = el.querySelector('.shelf');
     const tapes = [...track.children], fWrap = el.querySelector('.filters'), sig = ctx.ac.signal;
+    const stage = root.classList.contains('stage');
+    const backs = [...el.querySelectorAll('.back')], copies = [...el.querySelectorAll('.gcopy')];
+    const gs = [...el.querySelectorAll('.gshots')];
+    gs.forEach((x,i)=>{
+      const list = (games[i].shots||[]).filter(s2=>s2.image);
+      x.addEventListener('click',e=>{ const b = e.target.closest('button[data-k]'); if (b) openShot(list, +b.dataset.k); },{signal:sig});
+      x.addEventListener('wheel',e=>{
+        if (x.scrollWidth <= x.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        const max = x.scrollWidth - x.clientWidth;
+        if ((e.deltaY>0 && x.scrollLeft>=max-1) || (e.deltaY<0 && x.scrollLeft<=0)) return;
+        e.preventDefault(); x.scrollLeft += e.deltaY;
+      },{passive:false,signal:sig});
+    });
+    const sp = el.querySelector('.sprev'), sn = el.querySelector('.snext');
+    const syncShots = () => { if (!sp) return; const x = gs[active]; const max = x ? x.scrollWidth - x.clientWidth : 0;
+      sp.disabled = !x || x.scrollLeft < 4; sn.disabled = !x || x.scrollLeft > max - 4; };
+    const scrollShots = d => { const x = gs[active]; if (x) x.scrollBy({left: d * x.clientWidth * .75, behavior: reduce?'auto':'smooth'}); };
+    sp?.addEventListener('click',()=>scrollShots(-1),{signal:sig});
+    sn?.addEventListener('click',()=>scrollShots(1),{signal:sig});
+    gs.forEach(x=>x.addEventListener('scroll',syncShots,{passive:true,signal:sig}));
     const playable = games.filter(g=>!g.sealed && g.url).length;
-    let filter = 'all', active = 0;
+    let filter = 'all', active = Math.max(0, games.findIndex(g=>!g.sealed));
     const tagsOf = g => String(g.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
     const visible = () => games.map((g,i)=>i).filter(i => filter==='all' || tagsOf(games[i]).includes(filter));
     const px = n => parseFloat(getComputedStyle(root).getPropertyValue(n));
+    const $ = q => el.querySelector(q);
     function render(){
       const vis = visible(), F = px('--f'), D = px('--d'), M = px('--m');
       let x = 0, center = 0;
@@ -433,15 +618,33 @@ TYPES.vault = {
         x += w;
       });
       track.style.transform = `translateX(${shelf.clientWidth/2 - center}px)`;
-      const g = games[active];
-      el.querySelector('.caption h3').textContent = g.title;
-      el.querySelector('.caption .sub').textContent = g.sub || '';
-      el.querySelector('.caption .yr').textContent = g.year || '';
-      const play = el.querySelector('.cplay');
-      play.hidden = !g.url || g.sealed; if (g.url) { play.href = safeUrl(g.url); play.textContent = g.playLabel || 'Play now'; }
-      root.style.setProperty('--acc', color(g.accent));
-      el.querySelector('.count').textContent = `${vis.indexOf(active)+1} / ${vis.length} · ${playable} playable`;
+      const g = games[active], acc = color(g.accent);
+      root.style.setProperty('--acc', acc);
+      const n = `${vis.indexOf(active)+1} of ${vis.length}`;
+      if (stage) {
+        backs.forEach((b,i)=>b.classList.toggle('on', i===active));
+        copies.forEach((c,i)=>c.classList.toggle('on', i===active));
+        gs.forEach((x,i)=>{ const on = i===active; if (on && !x.classList.contains('on')) x.scrollLeft = 0; x.classList.toggle('on', on); });
+        $('.ocode').textContent = g.code || '';
+        $('.count').textContent = `${n} · ${playable} playable`;
+        syncShots();
+        document.documentElement.style.setProperty('--acc', acc);
+        resetTc();
+      } else {
+        $('.caption h3').textContent = g.title;
+        $('.caption .sub').textContent = g.sub || '';
+        $('.caption .yr').textContent = g.year || '';
+        const play = $('.cplay');
+        play.hidden = !g.url || g.sealed; if (g.url) { play.href = safeUrl(g.url); play.textContent = g.playLabel || 'Play now'; }
+        $('.count').textContent = `${n} · ${playable} playable`;
+      }
     }
+    /* VHS tape counter: runs from 0 each time a tape is pulled */
+    let t0 = Date.now(), tcTimer = null;
+    const tc = $('.tc');
+    function resetTc(){ t0 = Date.now(); if (tc) tc.textContent = 'SP 0:00:00'; }
+    if (tc && !reduce) { tcTimer = setInterval(()=>{ const s2 = Math.floor((Date.now()-t0)/1000); tc.textContent = `SP ${Math.floor(s2/3600)}:${String(Math.floor(s2/60)%60).padStart(2,'0')}:${String(s2%60).padStart(2,'0')}`; }, 1000); ctx.timers.push(()=>clearInterval(tcTimer)); }
+
     const step = d => { const vis = visible(); const k = vis.indexOf(active); active = vis[(k+d+vis.length)%vis.length]; render(); };
     fWrap.addEventListener('click',e=>{
       const b = e.target.closest('button'); if(!b) return;
@@ -456,8 +659,8 @@ TYPES.vault = {
       if (i===active && games[i].url && !games[i].sealed && !PREVIEW) { location.href = safeUrl(games[i].url); return; }
       active = i; render();
     },{signal:sig});
-    el.querySelector('.cprev').addEventListener('click',()=>step(-1),{signal:sig});
-    el.querySelector('.cnext').addEventListener('click',()=>step(1),{signal:sig});
+    $('.cprev').addEventListener('click',()=>step(-1),{signal:sig});
+    $('.cnext').addEventListener('click',()=>step(1),{signal:sig});
     shelf.addEventListener('pointerdown',e=>{sx=e.clientX;dragged=false},{signal:sig});
     shelf.addEventListener('pointermove',e=>{ if(sx===null)return; const dx=e.clientX-sx; if(Math.abs(dx)>60){step(dx<0?1:-1);sx=e.clientX;dragged=true;} },{signal:sig});
     addEventListener('pointerup',()=>{sx=null;setTimeout(()=>dragged=false,0)},{signal:sig});
@@ -487,20 +690,70 @@ TYPES.patchnotes = {
     const acc = name => color((games.find(g=>g.title===name)||{}).accent);
     const entries = s.entries || [];
     const limit = Math.max(1, +s.show || 4);
-    const entry = (e,i) => `<article class="entry"${i>=limit?' hidden':''} style="--c:${esc(acc(e.game))}">
+    const tags = s.tags===false ? [] : games.filter(g=>!g.sealed).map(g=>g.title);
+    const entry = (e,i) => `<article class="entry${e.image?' pic':''}"${i>=limit?' hidden':''} data-game="${esc(e.game)}" style="--c:${esc(acc(e.game))}">
       <div class="when">${e.version?`<b>${esc(e.version)}</b>`:''}<span>${esc(e.game)}</span>${esc(e.date)}</div>
       <div>${e.title?`<h3>${esc(e.title)}</h3>`:''}<div class="notes">${notes(e.notes)}</div></div>
+      ${e.image?`<button type="button" class="epic" data-i="${i}" aria-label="Enlarge: ${esc(e.title||e.game)}"><img src="${esc(e.image)}" alt="${esc(e.alt||'')}" loading="lazy" style="--pos:${esc(e.pos||'50% 50%')}"></button>`:''}
     </article>`;
     return `<section class="patch ${s.variant==='columns'?'columns':''}"><div class="wrap">
-      <div class="head"><div><h2 class="sec-title">${esc(s.title)}</h2>${s.intro?`<p>${br(s.intro)}</p>`:''}</div></div>
-      ${entries.length?`<div class="list">${entries.map(entry).join('')}</div>
-        ${entries.length>limit?`<div class="more"><button class="btn ghost" type="button">Show older notes</button></div>`:''}`
-        :`<p class="empty-note">No patch notes yet.</p>`}
+      <div class="head"><div><h2 class="sec-title">${esc(s.title)}</h2>${s.intro?`<p>${br(s.intro)}</p>`:''}</div>
+        ${tags.length?`<div class="filters ptags" role="group" aria-label="Show notes for"><button type="button" class="on" data-g="" aria-pressed="true">All games</button>${tags.map(t=>`<button type="button" data-g="${esc(t)}" aria-pressed="false" style="--c:${esc(acc(t))}">${esc(t)}</button>`).join('')}</div>`:''}</div>
+      ${entries.length?`<div class="list">${entries.map(entry).join('')}</div>`:''}
+      <p class="empty-note"${entries.length?' hidden':''}>No patch notes yet.</p>
+      <div class="more"${entries.length>limit?'':' hidden'}><button class="btn ghost" type="button">Show older notes</button></div>
+    </div></section>`;
+  },
+  init(el, s){
+    const sig = ctx.ac.signal, limit = Math.max(1, +s.show || 4);
+    const items = [...el.querySelectorAll('.entry')], more = el.querySelector('.more'), empty = el.querySelector('.empty-note');
+    let game = '', open = false;
+    const paint = () => {
+      const pick = items.filter(x => !game || x.dataset.game === game);
+      items.forEach(x => x.hidden = true);
+      pick.forEach((x,i) => x.hidden = !open && i >= limit);
+      more.hidden = open || pick.length <= limit;
+      empty.hidden = pick.length > 0;
+      empty.textContent = game ? `No patch notes for ${game} yet.` : 'No patch notes yet.';
+    };
+    el.querySelectorAll('.ptags button').forEach(b => b.addEventListener('click', () => {
+      game = b.dataset.g; open = false;
+      el.querySelectorAll('.ptags button').forEach(x => { x.classList.toggle('on', x===b); x.setAttribute('aria-pressed', x===b); });
+      paint();
+    }, {signal:sig}));
+    more.querySelector('button').addEventListener('click', () => { open = true; paint(); }, {signal:sig});
+    const ents = s.entries || [];
+    el.addEventListener('click', e => { const b = e.target.closest('.epic'); if (!b) return;
+      const vis = items.filter(x => !x.hidden && x.querySelector('.epic')).map(x => +x.querySelector('.epic').dataset.i);
+      const list = vis.map(i => ({image: ents[i].image, alt: ents[i].alt, title: [ents[i].game, ents[i].version].filter(Boolean).join(' '), caption: ents[i].title}));
+      openShot(list, Math.max(0, vis.indexOf(+b.dataset.i))); }, {signal:sig});
+  }
+};
+
+TYPES.depth = {
+  html(s){
+    const games = (ctx.data.sections.find(x=>x.type==='vault')||{}).games || [];
+    const tiles = s.tiles || [];
+    return `<section class="depth"><div class="wrap">
+      <div class="head"><h2 class="sec-title">${esc(s.title)}</h2>${s.intro?`<p>${br(s.intro)}</p>`:''}</div>
+      ${tiles.length?`<div class="tiles">${tiles.map(t=>{
+        const g = games.find(x=>x.title===t.game) || {};
+        const pts = String(t.points||'').split('\n').map(l=>l.trim().replace(/^[-*•]\s*/,'')).filter(Boolean);
+        return `<div class="tile" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(t.game)}: turn over" style="--c:${esc(color(t.accent||g.accent))}"><div class="in">
+          <div class="fc ft">${t.image?`<img src="${esc(t.image)}" alt="" loading="lazy" style="--pos:${esc(t.pos||'50% 50%')}">`:''}<div class="lbl"><p class="eyebrow">${esc(t.game)}</p><h3>${br(t.name)}</h3></div></div>
+          <div class="fc bk"><p class="eyebrow">${esc(t.game)}</p><ul>${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+            ${g.url&&!g.sealed?`<a class="btn solid" href="${esc(safeUrl(g.url))}">${esc(g.playLabel||'Play now')}</a>`:''}</div>
+        </div></div>`; }).join('')}</div>`:`<p class="empty-note">No tiles yet.</p>`}
     </div></section>`;
   },
   init(el){
-    const b = el.querySelector('.more button'); if (!b) return;
-    b.addEventListener('click',()=>{ el.querySelectorAll('.entry[hidden]').forEach(x=>x.hidden=false); b.parentElement.remove(); },{signal:ctx.ac.signal});
+    const sig = ctx.ac.signal;
+    el.querySelectorAll('.tile').forEach(t=>{
+      const set = on => { t.classList.toggle('flip', on); t.setAttribute('aria-pressed', on); };
+      t.addEventListener('click',e=>{ if (e.target.closest('a')) return; set(!t.classList.contains('flip')); },{signal:sig});
+      t.addEventListener('keydown',e=>{ if (e.target===t && (e.key==='Enter'||e.key===' ')) { e.preventDefault(); set(!t.classList.contains('flip')); } },{signal:sig});
+      t.addEventListener('mouseleave',()=>set(false),{signal:sig});
+    });
   }
 };
 
@@ -579,11 +832,11 @@ function render(data){
   const site = data.site || {}, sections = (data.sections||[]).filter(s=>!s.hidden && TYPES[s.type]);
   ctx.vaultAnchor = (sections.find(s=>s.type==='vault')||{}).anchor || '';
   const first = sections[0];
-  app.innerHTML = navHtml(site, first && first.type==='hero')
+  app.innerHTML = navHtml(site, first && (first.type==='hero' || (first.type==='vault' && first.variant==='stage')))
     + sections.map(s=>`<div data-sid="${esc(s.id)}"${s.anchor?` id="${esc(s.anchor)}"`:''}>${TYPES[s.type].html(s)}</div>`).join('');
   // short CTA label shows on phones only
   app.querySelectorAll('nav .short').forEach(e=>{ if(!e.textContent) e.remove(); });
-  if (!first || first.type!=='hero' || !first.anchor) app.querySelector('nav').id = 'top';
+  if (!first || first.anchor!=='top') app.querySelector('nav').id = 'top';
   sections.forEach(s=>{ const el = app.querySelector(`[data-sid="${CSS.escape(s.id)}"]`); TYPES[s.type].init?.(el, s); });
   if (!sections.some(s=>s.type==='hero')) document.documentElement.style.setProperty('--acc','#e8742a');
 }
